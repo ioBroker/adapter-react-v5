@@ -907,6 +907,10 @@ You can find the migration instructions:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Fixed: the room template "office" and the function template "power_consumption" were listed twice
+- (@GermanBluefox) Fixed: German names of the room templates: "office" is "Büro", "dining" is "Essecke" (was a second "Esszimmer")
+
 ### 10.4.9 (2026-11-24)
 - (@GermanBluefox) Changed: the folder buttons in the toolbar of the `ObjectBrowser` do not open or close on hover anymore
 

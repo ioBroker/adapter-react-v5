@@ -746,22 +746,6 @@ export const CLASSIC_DEVICES: ClassicIconTemplate[] = [
         icon: 'Floor Lamps.svg',
     },
     {
-        _id: 'power_consumption',
-        name: {
-            en: 'Power Consumption',
-            ru: 'Потребляемая мощность',
-            de: 'Stromverbrauch',
-            fr: "Consommation D'Énergie",
-            it: 'Consumo Di Energia',
-            nl: 'Energieverbruik',
-            pl: 'Pobór Energii',
-            pt: 'Consumo De Energia',
-            es: 'El Consumo De Energía',
-            'zh-cn': '能量消耗',
-        },
-        icon: 'Power Consumption.svg',
-    },
-    {
         _id: 'temperature_sensor',
         name: {
             en: 'Temperature Sensor',
@@ -1137,7 +1121,7 @@ export const CLASSIC_ROOMS: ClassicIconTemplate[] = [
         name: {
             en: 'Office',
             ru: 'Офис',
-            de: 'Office',
+            de: 'Büro',
             fr: 'Bureau',
             it: 'Ufficio',
             nl: 'Kantoor',
@@ -1533,22 +1517,6 @@ export const CLASSIC_ROOMS: ClassicIconTemplate[] = [
         icon: 'Upstairs.svg',
     },
     {
-        _id: 'office',
-        name: {
-            en: 'Office',
-            ru: 'Офис',
-            de: 'Office',
-            fr: 'Bureau',
-            it: 'Ufficio',
-            nl: 'Kantoor',
-            pl: 'Gabinet',
-            pt: 'Escritório',
-            es: 'Oficina',
-            'zh-cn': '办公室',
-        },
-        icon: 'Office.svg',
-    },
-    {
         _id: 'pool',
         name: {
             en: 'Pool',
@@ -1665,7 +1633,7 @@ export const CLASSIC_ROOMS: ClassicIconTemplate[] = [
         name: {
             en: 'Dining room',
             ru: 'Столовая',
-            de: 'Esszimmer',
+            de: 'Essecke',
             fr: 'Salle À Manger',
             it: 'Sala Da Pranzo',
             nl: 'Eetkamer',
