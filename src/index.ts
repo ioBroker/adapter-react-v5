@@ -166,6 +166,7 @@ export {
     type DialogSelectDiskPathProps,
     type DiskDirAnswer,
     type DiskDirEntry,
+    type DiskPathAccess,
 } from './Dialogs/SelectDiskPath';
 export { DialogSimpleCron } from './Dialogs/SimpleCron';
 export { DialogSimpleCron as SimpleCronDialog } from './Dialogs/SimpleCron'; // deprecated

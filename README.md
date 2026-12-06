@@ -463,12 +463,23 @@ function renderDiskDialog(): React.JSX.Element | null {
             root="/opt/iobroker/iobroker-data/files/myAdapter.0" // optional: the user cannot leave this folder
             pattern="*.json" // optional: only these files
             instance="myAdapter.0" // optional: written into the log of the host
+            access="write" // optional: "read" (default), "write" or "execute", see below
             onOk={newPath => setPath(newPath)}
             onClose={() => setShowDialog(false)}
         />
     );
 }
 ```
+
+`access` tells the host what the adapter does with the path, and the host decides what may be selected (js-controller 8.0 or newer):
+
+- `read` (default): everything listed
+- `write`: a folder or file the user ioBroker runs as may write to, but not inside the installation of ioBroker (except the data
+  directories of `instance`), the folders of the operating system or `~/.ssh`, and no folder that contains one of them, e.g. `/`,
+  `/opt` or the home directory. For a folder for recordings, backups or temporary files
+- `execute`: a program, e.g. ffmpeg. Only the files the user ioBroker runs as may execute are listed, none of the file storage
+
+What may not be selected is greyed out with the reason; such a folder can still be opened to select a folder inside it.
 
 #### DialogCron
 
@@ -909,6 +920,7 @@ You can find the migration instructions:
 ## Changelog
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) Fixed: `common.states` with the keys "0"/"1" are used for booleans if "false"/"true" are missing, in the value column and in the value editor (admin#3771, admin#3772)
+- (@GermanBluefox) Added: `access` of `DialogSelectDiskPath` (`read`, `write` or `execute`): the host says what may be selected for it, e.g. no folder inside the installation of ioBroker to write to and only programs to execute (js-controller 8.0). What may not be selected is greyed out with the reason
 
 ### 10.4.10 (2026-11-28)
 - (@GermanBluefox) Fixed: the room template "office" and the function template "power_consumption" were listed twice
