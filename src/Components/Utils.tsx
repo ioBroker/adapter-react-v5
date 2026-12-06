@@ -1934,6 +1934,25 @@ export class Utils {
             }
         }
 
+        // A boolean value is looked up as "true"/"false". `common.states` is formally defined only for numbers
+        // and strings, so it is often written as {"0": "Off", "1": "On"}: take "0"/"1" if "false"/"true" are missing
+        if (
+            result &&
+            obj?.common?.type === 'boolean' &&
+            result.false === undefined &&
+            result.true === undefined &&
+            (result['0'] !== undefined || result['1'] !== undefined)
+        ) {
+            const booleanStates: Record<string, string> = {};
+            if (result['0'] !== undefined) {
+                booleanStates.false = result['0'];
+            }
+            if (result['1'] !== undefined) {
+                booleanStates.true = result['1'];
+            }
+            result = booleanStates;
+        }
+
         return result || null;
     }
 

@@ -907,6 +907,9 @@ You can find the migration instructions:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Fixed: `common.states` with the keys "0"/"1" are used for booleans if "false"/"true" are missing, in the value column and in the value editor (admin#3771, admin#3772)
+
 ### 10.4.10 (2026-11-28)
 - (@GermanBluefox) Fixed: the room template "office" and the function template "power_consumption" were listed twice
 - (@GermanBluefox) Fixed: German names of the room templates: "office" is "Büro", "dining" is "Essecke" (was a second "Esszimmer")
