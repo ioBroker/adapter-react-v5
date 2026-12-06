@@ -60,7 +60,18 @@ export interface DiskDirEntry {
     size?: number;
     /** Time of the last modification in ms */
     mtime?: number;
+    /** Whether it may be selected for the `access` of the request. Missing (js-controller 8.0 betas): it may */
+    selectable?: boolean;
+    /** Why it may not be selected, e.g. `not writable` */
+    reason?: string;
 }
+
+/**
+ * What the selected path is for, the host decides with it what may be selected:
+ * `read` everything, `write` a writable folder or file outside the installation of ioBroker and the folders of the
+ * operating system, `execute` a program (only these files are listed)
+ */
+export type DiskPathAccess = 'read' | 'write' | 'execute';
 
 /** The answer of the host command `readDiskDir` of js-controller */
 export interface DiskDirAnswer {
@@ -69,6 +80,10 @@ export interface DiskDirAnswer {
     root: string;
     /** The listed directory, `''` for the drives on Windows */
     path: string;
+    /** Whether the listed directory may be selected for the `access` of the request */
+    selectable?: boolean;
+    /** Why the listed directory may not be selected */
+    reason?: string;
     /** `null` at the root */
     parent: string | null;
     crumbs: { name: string; path: string }[];
@@ -125,9 +140,62 @@ const styles: Record<string, React.CSSProperties> = {
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
     },
+    notSelectable: {
+        opacity: 0.55,
+    },
+    reason: {
+        fontSize: 12,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
 };
 
 const noPointerEvents = { popper: { sx: { pointerEvents: 'none' } } };
+
+/** The reasons of js-controller why a path may not be selected, with their translations */
+const REASONS: { regExp: RegExp; text: string }[] = [
+    { regExp: /^not writable$/, text: 'ra_Not writable' },
+    { regExp: /^not executable$/, text: 'ra_Not executable' },
+    { regExp: /^inside the protected folder "(.*)"$/, text: 'ra_Inside the protected folder "%s"' },
+    { regExp: /^contains the protected folder "(.*)"$/, text: 'ra_Contains the protected folder "%s"' },
+    {
+        regExp: /^inside the file storage "(.*)", to which users upload files$/,
+        text: 'ra_Inside the file storage "%s", to which users upload files',
+    },
+];
+
+/**
+ * Translate why a path may not be selected; an unknown reason is shown as the host sent it
+ *
+ * @param reason the reason of js-controller
+ */
+function translateReason(reason: string): string {
+    for (const { regExp, text } of REASONS) {
+        const match = reason.match(regExp);
+        if (match) {
+            return I18n.t(text, match[1] ?? '');
+        }
+    }
+    return reason;
+}
+
+/** What the host says about an entry or the listed folder: whether it may be selected */
+interface Selectability {
+    selectable?: boolean;
+    reason?: string;
+}
+
+/**
+ * Why an entry or the listed folder may not be selected, undefined if it may
+ *
+ * @param item the entry or the listed folder, as the host answered
+ */
+function getReason(item: Selectability): string | undefined {
+    if (item.selectable !== false) {
+        return undefined;
+    }
+    return item.reason ? translateReason(item.reason) : I18n.t('ra_Cannot be selected');
+}
 
 export interface DialogSelectDiskPathProps {
     /** Socket connection, the user needs the permission for `cmdExec` */
@@ -144,8 +212,17 @@ export interface DialogSelectDiskPathProps {
     pattern?: string;
     /** Show hidden files and folders (whose names start with a dot) */
     showHidden?: boolean;
-    /** The instance that asks, e.g. `myAdapter.0`. The host writes it into its log */
+    /**
+     * The instance that asks, e.g. `myAdapter.0`. With `access="write"` its data directories in `iobroker-data` may be
+     * selected
+     */
     instance?: string;
+    /**
+     * What the adapter does with the selected path: `read` (default) allows everything listed, `write` only a writable
+     * folder or file outside the installation of ioBroker and the folders of the operating system (e.g. for
+     * recordings or backups), `execute` only a program (e.g. ffmpeg). The host decides it, js-controller 8.0 or newer
+     */
+    access?: DiskPathAccess;
     /** The dialog title; default: Select file / Select folder (translated) */
     title?: string;
     /** The text of the select button; default: Select (translated) */
@@ -274,6 +351,7 @@ export class DialogSelectDiskPath extends React.Component<DialogSelectDiskPathPr
                 filter: this.isFolderMode() ? undefined : this.props.pattern,
                 showHidden: !!this.props.showHidden,
                 instance: this.props.instance,
+                access: this.props.access || 'read',
             });
             if (answer?.error === PERMISSION_ERROR) {
                 throw new Error(I18n.t('ra_You have no permission to read the disk of the host'));
@@ -305,15 +383,20 @@ export class DialogSelectDiskPath extends React.Component<DialogSelectDiskPathPr
 
     /**
      * What the button "Select" takes: the clicked entry, or in the folder mode the listed folder.
-     * A folder in the file mode is opened instead.
+     * A folder in the file mode, or one that may not be selected, is opened instead. `reason` says why the path may
+     * not be selected for the `access`.
      */
-    getSelection(): { path: string; open?: boolean } | null {
+    getSelection(): { path: string; open?: boolean; reason?: string } | null {
         const selected = this.state.selected;
         if (selected) {
-            return { path: selected.path, open: selected.isDir && !this.isFolderMode() };
+            if (selected.isDir && (!this.isFolderMode() || selected.selectable === false)) {
+                return { path: selected.path, open: true };
+            }
+            return { path: selected.path, reason: getReason(selected) };
         }
-        if (this.isFolderMode() && this.state.dir?.path && !this.state.error) {
-            return { path: this.state.dir.path };
+        const dir = this.state.dir;
+        if (this.isFolderMode() && dir?.path && !this.state.error) {
+            return { path: dir.path, reason: getReason(dir) };
         }
         return null;
     }
@@ -331,7 +414,7 @@ export class DialogSelectDiskPath extends React.Component<DialogSelectDiskPathPr
     onEntryDoubleClick(entry: DiskDirEntry): void {
         if (entry.isDir) {
             void this.readDir(entry.path);
-        } else {
+        } else if (entry.selectable !== false) {
             this.select(entry.path);
         }
     }
@@ -403,11 +486,18 @@ export class DialogSelectDiskPath extends React.Component<DialogSelectDiskPathPr
         if (entry.mtime) {
             details.push(new Date(entry.mtime).toLocaleString());
         }
+        // a folder that may not be selected is still opened, e.g. /opt to select /opt/recordings
+        const reason = this.isFolderMode() || !entry.isDir ? getReason(entry) : undefined;
+        if (reason) {
+            details.push(reason);
+        }
 
         return (
             <ListItemButton
                 key={entry.path}
                 dense
+                style={reason ? styles.notSelectable : undefined}
+                title={reason}
                 selected={entry.path === this.state.selected?.path}
                 onClick={() => this.setState({ selected: entry })}
                 onDoubleClick={() => this.onEntryDoubleClick(entry)}
@@ -562,13 +652,22 @@ export class DialogSelectDiskPath extends React.Component<DialogSelectDiskPathPr
                 <DialogActions>
                     <div
                         style={styles.selected}
-                        title={selection?.path}
+                        title={selection?.reason ? `${selection.path}: ${selection.reason}` : selection?.path}
                     >
                         {selection?.path}
+                        {selection?.reason ? (
+                            <Typography
+                                component="div"
+                                color="error"
+                                style={styles.reason}
+                            >
+                                {selection.reason}
+                            </Typography>
+                        ) : null}
                     </div>
                     <Button
                         variant="contained"
-                        disabled={!selection || this.state.loading}
+                        disabled={!selection || !!selection.reason || this.state.loading}
                         onClick={() => {
                             if (selection?.open) {
                                 void this.readDir(selection.path);
