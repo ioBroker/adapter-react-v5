@@ -217,8 +217,9 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                     >
                         <IconButton
                             key="expertMode"
-                            sx={(theme: IobTheme) => ({
-                                color: that.state.filter.expertMode ? theme.palette.expert : undefined,
+                            sx={(theme: Theme) => ({
+                                // MUI gives the theme as `Theme`, the ioBroker theme has the color "expert" in addition
+                                color: that.state.filter.expertMode ? (theme as IobTheme).palette.expert : undefined,
                             })}
                             onClick={() => {
                                 const filter = { ...that.state.filter };
