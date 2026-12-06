@@ -918,6 +918,9 @@ You can find the migration instructions:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Added: the list view of `FileBrowser` shows when a file was changed the last time
+
 ### 10.4.11 (2026-12-06)
 - (@GermanBluefox) Fixed: `common.states` with the keys "0"/"1" are used for booleans if "false"/"true" are missing, in the value column and in the value editor (admin#3771, admin#3772)
 - (@GermanBluefox) Added: `access` of `DialogSelectDiskPath` (`read`, `write` or `execute`): the host says what may be selected for it, e.g. no folder inside the installation of ioBroker to write to and only programs to execute (js-controller 8.0). What may not be selected is greyed out with the reason

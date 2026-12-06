@@ -243,6 +243,17 @@ const styles: Record<string, any> = {
         textAlign: 'right',
         whiteSpace: 'nowrap',
     },
+    itemModifiedTable: {
+        // not on small screens: the name needs the place there
+        display: { xs: 'none', md: 'inline-block' },
+        width: 150,
+        pr: '8px',
+        verticalAlign: 'top',
+        textAlign: 'right',
+        whiteSpace: 'nowrap',
+        fontSize: '0.875rem',
+        opacity: 0.7,
+    },
     itemAccessTable: {
         // display: 'inline-block',
         verticalAlign: 'top',
@@ -1408,6 +1419,9 @@ export class FileBrowserClass extends Component<FileBrowserProps, FileBrowserSta
                     {isUserData ? this.props.t('ra_User files') : item.name}
                 </Box>
 
+                {/* a folder has no time of change, the empty column keeps the sizes in line */}
+                {this.formatModified(undefined)}
+
                 <Box
                     component="div"
                     style={styles[`itemSize${this.state.viewType}`]}
@@ -1425,7 +1439,8 @@ export class FileBrowserClass extends Component<FileBrowserProps, FileBrowserSta
                     {this.state.viewType === TABLE && this.props.expertMode ? this.formatAcl(item.acl) : null}
                 </Box>
 
-                {this.state.viewType === TABLE && this.props.expertMode ? (
+                {/* in place of the edit button of the files, so the columns of folders and files are in line */}
+                {this.state.viewType === TABLE ? (
                     <Box
                         component="div"
                         sx={{ ...styles.itemDeleteButtonTable, display: { md: 'inline-block', sm: 'none' } }}
@@ -1505,6 +1520,36 @@ export class FileBrowserClass extends Component<FileBrowserProps, FileBrowserSta
             <div style={styles[`itemSize${this.state.viewType}`]}>
                 {size || size === 0 ? Utils.formatBytes(size) : ''}
             </div>
+        );
+    }
+
+    /**
+     * Time of the last change in the list view, e.g. "06.12.2026, 12:10" in the language of the user,
+     * with the seconds in the tooltip
+     *
+     * @param modified time in ms (`modifiedAt` of `readDir`), undefined for folders
+     */
+    formatModified(modified: number | undefined): JSX.Element | null {
+        if (this.state.viewType !== TABLE) {
+            return null;
+        }
+        const date = modified ? new Date(modified) : null;
+        return (
+            <Box
+                component="div"
+                sx={styles.itemModifiedTable}
+                title={date ? date.toLocaleString(this.props.lang) : undefined}
+            >
+                {date
+                    ? date.toLocaleString(this.props.lang, {
+                          year: 'numeric',
+                          month: '2-digit',
+                          day: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                      })
+                    : ''}
+            </Box>
         );
     }
 
@@ -1681,6 +1726,7 @@ export class FileBrowserClass extends Component<FileBrowserProps, FileBrowserSta
                 >
                     {item.name}
                 </Box>
+                {this.formatModified(item.modified)}
                 <Box
                     component="div"
                     sx={{ display: { md: 'inline-block', sm: 'none' } }}
