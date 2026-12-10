@@ -208,6 +208,12 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
     private lastNav: ObjectBrowserNavigation | null = null;
     /** True while applying `navigateTo`, so the derived-state watcher does not echo it back. */
     private applyingNav: boolean = false;
+    /**
+     * False until the tree is loaded and the first `navigateTo` was applied. Before that the selection is only the
+     * one from the props, and reporting it would replace the route of the URL (e.g. `edit/<id>` of a link opened
+     * in a new window) with `select/<id>` before the dialog could open.
+     */
+    private initialNavApplied: boolean = false;
     root: TreeItem | null = null;
     readonly states: Record<string, ioBroker.State> = {};
     subscribes: Set<string> = new Set();
@@ -3167,6 +3173,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
 
     /** Apply the initial `navigateTo` after the tree has loaded (called from componentDidMount). */
     private applyInitialNavigateTo(): void {
+        this.initialNavApplied = true;
         const nav = this.props.navigateTo ?? null;
         if (nav?.id) {
             this.lastNav = nav;
@@ -3182,8 +3189,9 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         if (this.props.navigateTo === undefined && !this.props.onNavigateTo) {
             return; // routing not used by this consumer
         }
-        if (this.applyingNav) {
-            return; // currently applying a target; ignore the intermediate state
+        if (this.applyingNav || !this.initialNavApplied) {
+            // currently applying a target, or the tree is still loading: ignore the intermediate state
+            return;
         }
         const propNav = this.props.navigateTo ?? null;
         const stateNav = this.getStateNav();

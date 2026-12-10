@@ -918,6 +918,9 @@ You can find the migration instructions:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Fixed: `ObjectBrowser` opened with a route like `edit/<id>` (e.g. a link opened in a new window) replaced it with `select/<id>` while loading, so the dialog did not open
+
 ### 10.4.12 (2026-12-10)
 - (@GermanBluefox) Added: the list view of `FileBrowser` shows when a file was changed the last time
 - (@GermanBluefox) Added: `ObjectBrowser` marks the used objects and filters by usage (props `usages`, `usagesLoading`, `onUsageClick`, `onUsagesReload`)
