@@ -6,10 +6,24 @@
  * Part of the object browser, see ./ObjectBrowserClass.tsx
  */
 import React, { type JSX } from 'react';
-import { Badge, Box, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, type Theme, Tooltip } from '@mui/material';
+import {
+    Badge,
+    Box,
+    CircularProgress,
+    Divider,
+    IconButton,
+    ListItemIcon,
+    ListItemText,
+    Menu,
+    MenuItem,
+    type Theme,
+    Tooltip,
+} from '@mui/material';
 import {
     Add as AddIcon,
     Build as BuildIcon,
+    Check as IconCheck,
+    Hub as IconUsage,
     LooksOne as LooksOneIcon,
     TextFields as TextFieldsIcon,
     ViewColumn as IconColumns,
@@ -33,7 +47,7 @@ import {
     getVisibleItems,
 } from './utils';
 import type { IobTheme } from '../../types';
-import { type InputSelectItem } from './types';
+import { type InputSelectItem, type ObjectBrowserFilter } from './types';
 import { styles } from './styles';
 import { ITEM_IMAGES } from './constants';
 import type { ObjectBrowserClass } from './ObjectBrowserClass';
@@ -166,6 +180,73 @@ export function getFilterSelectCustoms(that: ObjectBrowserClass): JSX.Element | 
 /**
  * Renders the toolbar.
  */
+/** Button with the filter by usage and the reading of the usages anew, see `ObjectBrowserProps.usages` */
+function getUsageButton(that: ObjectBrowserClass): JSX.Element {
+    const setUsageFilter = (usage: ObjectBrowserFilter['usage']): void => {
+        const filter = { ...that.state.filter };
+        if (usage) {
+            filter.usage = usage;
+        } else {
+            delete filter.usage;
+        }
+        that.setState({ filter, showUsageMenu: null }, () => {
+            that.doFilter();
+            that.props.onFilterChanged?.(filter);
+        });
+    };
+    const options: { value: ObjectBrowserFilter['usage']; label: string }[] = [
+        { value: undefined, label: that.props.t('ra_All objects') },
+        { value: 'used', label: that.props.t('ra_Only used objects') },
+        { value: 'unused', label: that.props.t('ra_Only unused states') },
+    ];
+
+    return (
+        <>
+            <Tooltip
+                title={that.props.usagesLoading ? that.props.t('ra_Reading the usages...') : that.props.t('ra_Usage')}
+                slotProps={{ popper: { sx: styles.tooltip } }}
+            >
+                <IconButton
+                    key="usage"
+                    color={that.state.filter.usage ? 'primary' : 'default'}
+                    onClick={e => that.setState({ showUsageMenu: e.currentTarget })}
+                    size="large"
+                >
+                    {that.props.usagesLoading ? <CircularProgress size={20} /> : <IconUsage />}
+                </IconButton>
+            </Tooltip>
+            <Menu
+                anchorEl={that.state.showUsageMenu}
+                open={!!that.state.showUsageMenu}
+                onClose={() => that.setState({ showUsageMenu: null })}
+            >
+                {options.map(option => (
+                    <MenuItem
+                        key={option.value || 'all'}
+                        selected={that.state.filter.usage === option.value}
+                        onClick={() => setUsageFilter(option.value)}
+                    >
+                        <ListItemIcon>{that.state.filter.usage === option.value ? <IconCheck /> : null}</ListItemIcon>
+                        <ListItemText>{option.label}</ListItemText>
+                    </MenuItem>
+                ))}
+                {that.props.onUsagesReload ? <Divider /> : null}
+                {that.props.onUsagesReload ? (
+                    <MenuItem
+                        disabled={!!that.props.usagesLoading}
+                        onClick={() => that.setState({ showUsageMenu: null }, () => that.props.onUsagesReload?.())}
+                    >
+                        <ListItemIcon>
+                            <IconRefresh loading={!!that.props.usagesLoading} />
+                        </ListItemIcon>
+                        <ListItemText>{that.props.t('ra_Read the usages again')}</ListItemText>
+                    </MenuItem>
+                ) : null}
+            </Menu>
+        </>
+    );
+}
+
 export function getToolbar(that: ObjectBrowserClass): JSX.Element {
     let allowObjectCreation = false;
     if (that.state.selected.length || that.state.selectedNonObject) {
@@ -254,6 +335,7 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                         </IconButton>
                     </Tooltip>
                 )}
+                {that.props.usages !== undefined ? getUsageButton(that) : null}
                 {that.width !== 'xs' && that.state.expandAllVisible && (
                     <Tooltip
                         title={that.props.t('ra_Expand all nodes')}

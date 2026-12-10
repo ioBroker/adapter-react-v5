@@ -263,6 +263,34 @@ export const styles: Record<string, any> = {
         gap: '2px',
         mr: '4px',
     },
+    /** Marker of an ID that is used somewhere (e.g. in a script), with the number of the places */
+    cellIdUsage: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '2px',
+        flexShrink: 0,
+        px: '4px',
+        height: 16,
+        borderRadius: '8px',
+        border: '1px solid',
+        borderColor: 'primary.main',
+        color: 'primary.main',
+        fontSize: 11,
+        lineHeight: 1,
+        opacity: 0.8,
+        '&:hover': {
+            opacity: 1,
+        },
+    },
+    /** Only patterns match the ID: it may be used, not surely */
+    cellIdUsagePattern: {
+        borderStyle: 'dashed',
+        opacity: 0.5,
+    },
+    cellIdUsageSelected: {
+        color: 'inherit',
+        borderColor: 'currentColor',
+    },
     /** Keeps the place of the icon of the object free for the copy button */
     cellIdIconPlaceholder: {
         width: ROW_HEIGHT - 4,

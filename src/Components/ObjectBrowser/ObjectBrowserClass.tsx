@@ -500,6 +500,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             showExportDialog: false,
             showImportDialog: false,
             showImportMenu: null,
+            showUsageMenu: null,
             showNameDialog: null,
             showRenameDialog: null,
             statesView,
@@ -779,6 +780,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                     undefined,
                     props.customFilter,
                     props.types,
+                    props.usages,
                 )
             ) {
                 // reset filter
@@ -3211,6 +3213,10 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         if (this.tableRef.current && this.selectFirst) {
             this.scrollToItem(this.selectFirst);
         }
+        // The rows render again anyway (other props), but the filter by usage has to be applied to the new usages
+        if (prevProps.usages !== this.props.usages && this.state.filter.usage) {
+            this.doFilter(true);
+        }
         this.reconcileNavigation(prevProps);
     }
 
@@ -3303,6 +3309,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             counter,
             this.props.customFilter,
             this.props.types,
+            this.props.usages,
         );
 
         if (counter.count < 500 && !this.state.expandAllVisible) {

@@ -22,6 +22,7 @@ import type {
     InputSelectItem,
     TreeItem,
     ObjectBrowserCustomFilter,
+    ObjectBrowserUsage,
     TreeInfo,
     GetValueStyleOptions,
     AdapterColumn,
@@ -728,6 +729,7 @@ export function applyFilter(
     counter?: { count: number },
     customFilter?: ObjectBrowserCustomFilter,
     selectedTypes?: string[],
+    usages?: Record<string, ObjectBrowserUsage> | null,
     _depth?: number,
 ): boolean {
     _depth ||= 0;
@@ -903,6 +905,13 @@ export function applyFilter(
         if (!filteredOut && selectedTypes) {
             filteredOut = !(data.obj?.type && selectedTypes.includes(data.obj.type));
         }
+        // as long as the usages are not known, the filter by usage does not filter
+        if (!filteredOut && filters.usage && usages) {
+            const usage = usages[data.id];
+            const used = !!(usage && (usage.count || usage.patterns));
+            // only a state can be unused: a folder, channel or device is shown for its unused states
+            filteredOut = filters.usage === 'used' ? !used : used || data.obj?.type !== 'state';
+        }
         if (!filteredOut && context.custom?.length) {
             if (common) {
                 if (context.custom[0] === '_') {
@@ -932,6 +941,7 @@ export function applyFilter(
                 counter,
                 customFilter,
                 selectedTypes,
+                usages,
                 _depth + 1,
             );
             if (visible) {

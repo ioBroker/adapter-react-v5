@@ -26,4 +26,5 @@ export type {
     ObjectBrowserColumn,
     ObjectBrowserProps,
     ObjectBrowserNavigation,
+    ObjectBrowserUsage,
 } from './types';

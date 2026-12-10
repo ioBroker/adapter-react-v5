@@ -84,6 +84,7 @@ export {
     type ObjectBrowserColumn,
     type ObjectBrowserProps,
     type ObjectBrowserNavigation,
+    type ObjectBrowserUsage,
 } from './Components/ObjectBrowser/types';
 
 export { InfoBox } from './Components/InfoBox';

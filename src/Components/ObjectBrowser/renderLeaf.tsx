@@ -8,7 +8,7 @@
 import React, { type JSX } from 'react';
 import { Utils } from '../Utils';
 import { Box, Checkbox, Grid, IconButton, Paper, Switch, Tooltip } from '@mui/material';
-import { Edit as IconEdit, Error as IconError, Settings as IconConfig } from '@mui/icons-material';
+import { Edit as IconEdit, Error as IconError, Hub as IconUsage, Settings as IconConfig } from '@mui/icons-material';
 import { IconDocument } from '../../icons/IconDocument';
 import { IconDocumentReadOnly } from '../../icons/IconDocumentReadOnly';
 import { Icon } from '../Icon';
@@ -1011,6 +1011,47 @@ export function renderLeaf(
                 />,
             );
         }
+    }
+
+    // where the ID is used (e.g. in scripts), as far as the parent knows it
+    const usage = that.props.usages?.[id];
+    if (usage && (usage.count || usage.patterns)) {
+        const onUsageClick = that.props.onUsageClick;
+        icons.push(
+            <Tooltip
+                key="usage"
+                title={
+                    usage.title ||
+                    (usage.count
+                        ? that.props.t('ra_Used at %s places', usage.count)
+                        : that.props.t('ra_Matched by %s patterns', usage.patterns || 0))
+                }
+                slotProps={{ popper: { sx: styles.tooltip } }}
+            >
+                <Box
+                    component="span"
+                    sx={{
+                        ...styles.cellIdUsage,
+                        ...(usage.count ? undefined : styles.cellIdUsagePattern),
+                        // the selected row has the primary color as background
+                        ...(that.state.selected.includes(id) ? styles.cellIdUsageSelected : undefined),
+                        cursor: onUsageClick ? 'pointer' : undefined,
+                    }}
+                    onClick={
+                        onUsageClick
+                            ? (e: React.MouseEvent) => {
+                                  e.stopPropagation();
+                                  onUsageClick(id);
+                              }
+                            : undefined
+                    }
+                >
+                    <IconUsage sx={{ fontSize: 12 }} />
+                    {/* the same number as in the list of the usages: the patterns that match count too */}
+                    {usage.count + (usage.patterns || 0)}
+                </Box>
+            </Tooltip>,
+        );
     }
 
     const q = checkVisibleObjectType ? Utils.quality2text(that.states[id]?.q || 0).join(', ') : null;

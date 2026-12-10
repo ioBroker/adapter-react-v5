@@ -920,6 +920,7 @@ You can find the migration instructions:
 ## Changelog
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) Added: the list view of `FileBrowser` shows when a file was changed the last time
+- (@GermanBluefox) Added: `ObjectBrowser` marks the used objects and filters by usage (props `usages`, `usagesLoading`, `onUsageClick`, `onUsagesReload`)
 
 ### 10.4.11 (2026-12-06)
 - (@GermanBluefox) Fixed: `common.states` with the keys "0"/"1" are used for booleans if "false"/"true" are missing, in the value column and in the value editor (admin#3771, admin#3772)

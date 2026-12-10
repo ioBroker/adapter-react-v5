@@ -309,6 +309,18 @@ export interface ObjectBrowserFilter {
     type?: string[];
     custom?: string[];
     expertMode?: boolean;
+    /** Show only the objects that are used, or only the states that are not used: see {@link ObjectBrowserProps.usages} */
+    usage?: 'used' | 'unused';
+}
+
+/** How an ID is used, e.g. in scripts or visualizations: see {@link ObjectBrowserProps.usages} */
+export interface ObjectBrowserUsage {
+    /** How many places use the ID itself */
+    count: number;
+    /** How many patterns (e.g. `0_userdata.0.*`) match the ID */
+    patterns?: number;
+    /** Tooltip of the marker in the row, e.g. where the ID is used */
+    title?: string;
 }
 
 /**
@@ -433,6 +445,20 @@ export interface ObjectBrowserProps {
     /** let DragWrapper know about objects to get the icons */
     setObjectsReference?: (objects: Record<string, ioBroker.Object>) => void;
     dragEnabled?: boolean;
+    /**
+     * Where the IDs are used (e.g. in scripts or visualizations). When set - empty or not -, the rows of the used
+     * IDs show a marker with the number of the places and of the matching patterns, and the toolbar offers a filter
+     * by usage. `null`: the usages are not known yet, the filter
+     * is offered, but does not filter. Not set: nothing of it is shown.
+     * The browser only shows what it gets: reading the usages, without delaying the tree, is up to the parent.
+     */
+    usages?: Record<string, ObjectBrowserUsage> | null;
+    /** The usages are being read: the button in the toolbar shows it */
+    usagesLoading?: boolean;
+    /** Click on the marker of a row, e.g. to show where the ID is used */
+    onUsageClick?: (id: string) => void;
+    /** Read the usages anew (offered in the menu of the toolbar button) */
+    onUsagesReload?: () => void;
 }
 
 export interface ObjectBrowserState {
@@ -514,4 +540,6 @@ export interface ObjectBrowserState {
         name: string;
     } | null;
     showImportMenu: HTMLButtonElement | null;
+    /** The menu of the usage filter is open at this button */
+    showUsageMenu: HTMLButtonElement | null;
 }
