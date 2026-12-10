@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.4.12",
+        "@iobroker/gui-components": "^10.4.13",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -918,7 +918,7 @@ You can find the migration instructions:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 10.4.13 (2026-12-10)
 - (@GermanBluefox) Fixed: `ObjectBrowser` opened with a route like `edit/<id>` (e.g. a link opened in a new window) replaced it with `select/<id>` while loading, so the dialog did not open
 
 ### 10.4.12 (2026-12-10)
