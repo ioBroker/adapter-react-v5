@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.4.11",
+        "@iobroker/gui-components": "^10.4.12",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -918,7 +918,7 @@ You can find the migration instructions:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 10.4.12 (2026-12-10)
 - (@GermanBluefox) Added: the list view of `FileBrowser` shows when a file was changed the last time
 - (@GermanBluefox) Added: `ObjectBrowser` marks the used objects and filters by usage (props `usages`, `usagesLoading`, `onUsageClick`, `onUsagesReload`)
 
