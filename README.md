@@ -918,6 +918,9 @@ You can find the migration instructions:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Sentry no longer sends a session on every page load (session tracking off, only errors are reported)
+
 ### 10.4.13 (2026-12-10)
 - (@GermanBluefox) Fixed: `ObjectBrowser` opened with a route like `edit/<id>` (e.g. a link opened in a new window) replaced it with `select/<id>` while loading, so the dialog did not open
 

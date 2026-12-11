@@ -403,7 +403,10 @@ export class GenericApp<
                     Sentry.init({
                         dsn: this.sentryDSN,
                         release: `iobroker.${instanceObj.common.name}@${instanceObj.common.version}`,
-                        integrations: [Sentry.dedupeIntegration()],
+                        // Only the errors: without this filter Sentry adds its default integrations (dedupe is one
+                        // of them) including the session tracking, which sends a request on every page load.
+                        integrations: integrations =>
+                            integrations.filter(integration => integration.name !== 'BrowserSession'),
                     });
 
                     console.log('Sentry initialized');
