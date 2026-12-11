@@ -474,5 +474,7 @@
     "sch_validFrom": "von",
     "sch_validTo": "bis",
     "sch_wholeDay": "Ganzer Tag",
-    "sch_yearEveryMonth": "jeden Monat"
+    "sch_yearEveryMonth": "jeden Monat",
+    "ra_Line icons": "Linien",
+    "ra_Filled icons": "Flächen"
 }

@@ -474,5 +474,7 @@
     "sch_validFrom": "от",
     "sch_validTo": "в",
     "sch_wholeDay": "Весь день",
-    "sch_yearEveryMonth": "каждый месяц"
+    "sch_yearEveryMonth": "каждый месяц",
+    "ra_Line icons": "Контурные",
+    "ra_Filled icons": "Заливка"
 }

@@ -474,5 +474,7 @@
     "sch_validFrom": "від",
     "sch_validTo": "до",
     "sch_wholeDay": "Цілий день",
-    "sch_yearEveryMonth": "щомісяця"
+    "sch_yearEveryMonth": "щомісяця",
+    "ra_Line icons": "Контурні",
+    "ra_Filled icons": "Заливка"
 }

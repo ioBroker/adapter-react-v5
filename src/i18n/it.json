@@ -474,5 +474,7 @@
     "sch_validFrom": "a partire dal",
     "sch_validTo": "per",
     "sch_wholeDay": "Giorno intero",
-    "sch_yearEveryMonth": "ogni mese"
+    "sch_yearEveryMonth": "ogni mese",
+    "ra_Line icons": "Linee",
+    "ra_Filled icons": "Pieni"
 }

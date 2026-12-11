@@ -917,6 +917,11 @@ You can find the migration instructions:
 	### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+- (@GermanBluefox) Added: 261 line icons in the icon library (`ICON_LIBRARY_LINES`, drawn with strokes in `currentColor`): rooms, lighting, openings, climate, energy, security, appliances, media, weather, people and controls, with a name in all 11 languages. Most come from Lucide (ISC license); 38 that smart homes need are drawn for ioBroker in the same style (window open and tilted, roller shutter, awning, radiator valve, heat pump, home battery, inverter, smart meter, robot mower and more)
+- (@GermanBluefox) Added: the icon selector offers line and filled icons; line icons are the default, the choice is remembered
+- (@GermanBluefox) Added: `IconRoom` draws the icon of a room: the picture or emoji of the user, otherwise the line icon of its kind, found from its name or enum ID in 8 languages (`getIconRoomLook()`, `getIconRoomColor()` give the kind and its colour)
+
 ## Changelog
 ### 10.4.14 (2026-12-11)
 - (@GermanBluefox) Sentry no longer sends a session on every page load (session tracking off, only errors are reported)

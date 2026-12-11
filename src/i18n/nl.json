@@ -474,5 +474,7 @@
     "sch_validFrom": "van",
     "sch_validTo": "naar",
     "sch_wholeDay": "Hele dag",
-    "sch_yearEveryMonth": "elke maand"
+    "sch_yearEveryMonth": "elke maand",
+    "ra_Line icons": "Lijnen",
+    "ra_Filled icons": "Gevuld"
 }
