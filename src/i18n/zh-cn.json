@@ -474,5 +474,7 @@
     "sch_validFrom": "从",
     "sch_validTo": "至",
     "sch_wholeDay": "一整天",
-    "sch_yearEveryMonth": "每月"
+    "sch_yearEveryMonth": "每月",
+    "ra_Line icons": "线条",
+    "ra_Filled icons": "填充"
 }

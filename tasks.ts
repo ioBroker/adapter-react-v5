@@ -7,7 +7,13 @@
 // This script is executed directly by node (>= 22.18 / >= 23.6), which strips the types at load time.
 // It therefore must stay CommonJS and use only erasable TypeScript syntax:
 // `typeof import(...)` annotations give full typings while `require()` keeps `__dirname` available.
-const { writeFileSync, readFileSync, existsSync, mkdirSync, readdirSync }: typeof import('node:fs') = require('node:fs');
+const {
+    writeFileSync,
+    readFileSync,
+    existsSync,
+    mkdirSync,
+    readdirSync,
+}: typeof import('node:fs') = require('node:fs');
 const { copyFiles, deleteFoldersRecursive }: typeof import('@iobroker/build-tools') = require('@iobroker/build-tools');
 const { dirname }: typeof import('node:path') = require('node:path');
 
@@ -209,6 +215,83 @@ function createIconLibrary(): void {
         }
     }
 
+    // Line icons: drawings from Lucide (ISC license) or of our own in lines/drawings.json, a name in
+    // every language and a category of the library in lines/lines.json
+    const lucide: Record<string, [string, Record<string, string | number>][]> = require('lucide').icons;
+    const lucideVersion: string = JSON.parse(
+        readFileSync(`${__dirname}/node_modules/lucide/package.json`).toString('utf8'),
+    ).version;
+    const drawings: Record<string, [string, Record<string, string>][]> = JSON.parse(
+        readFileSync(`${folder}/lines/drawings.json`).toString('utf8'),
+    );
+    const lineList: { id: string; c: string; name: Record<string, string> }[] = JSON.parse(
+        readFileSync(`${folder}/lines/lines.json`).toString('utf8'),
+    );
+    const lines: { c: string; id: string; n: Record<string, string>; l: [string, Record<string, string>][] }[] = [];
+    const lineIds: string[] = [];
+    // A rect becomes a path: the cells of the object browser set `* { width: initial }`, and a CSS
+    // width overrides the width attribute of a rect
+    const toPath = ([tag, attrs]: [string, Record<string, string | number>]): [string, Record<string, string>] => {
+        const a: Record<string, string> = {};
+        for (const [key, value] of Object.entries(attrs)) {
+            if (key !== 'key') {
+                a[key] = String(value);
+            }
+        }
+        if (tag !== 'rect') {
+            return [tag, a];
+        }
+        const x = parseFloat(a.x || '0');
+        const y = parseFloat(a.y || '0');
+        const w = parseFloat(a.width);
+        const h = parseFloat(a.height);
+        const r = Math.min(parseFloat(a.rx || a.ry || '0'), w / 2, h / 2);
+        const n = (value: number): string => String(Math.round(value * 1000) / 1000);
+        const d = r
+            ? `M${n(x + r)} ${n(y)}h${n(w - 2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(r)} ${n(r)}v${n(h - 2 * r)}` +
+              `a${n(r)} ${n(r)} 0 0 1 -${n(r)} ${n(r)}h-${n(w - 2 * r)}a${n(r)} ${n(r)} 0 0 1 -${n(r)} -${n(r)}` +
+              `v-${n(h - 2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(r)} -${n(r)}z`
+            : `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h-${n(w)}z`;
+        return ['path', { d }];
+    };
+    for (const item of lineList) {
+        const where = `lines/lines.json "${item.id}"`;
+        if (lineIds.includes(item.id)) {
+            errors.push(`${where}: the ID is used more than once`);
+        }
+        lineIds.push(item.id);
+        checkName(where, item.name);
+        if (!categories.find(category => category.id === item.c && !category.builtin)) {
+            errors.push(`${where}: "${item.c}" is not a category of list/index.json`);
+        }
+        const pascal = item.id
+            .split('-')
+            .map(part => part[0].toUpperCase() + part.substring(1))
+            .join('');
+        const node = drawings[item.id] || lucide[pascal];
+        if (!node) {
+            errors.push(
+                `${where}: "${item.id}" is neither in lines/drawings.json nor an icon of lucide ${lucideVersion}`,
+            );
+            continue;
+        }
+        lines.push({ c: item.c, id: item.id, n: item.name, l: node.map(toPath) });
+    }
+    for (const id of Object.keys(drawings)) {
+        if (!lineIds.includes(id)) {
+            errors.push(`lines/drawings.json "${id}": the drawing is not used in lines/lines.json`);
+        }
+    }
+    const roomsSource = readFileSync(`${folder}/rooms.ts`).toString('utf8');
+    const roomIconIds = [
+        ...new Set([...roomsSource.matchAll(/icon: '([\w-]+)'/g)].map(match => match[1]).concat('house')),
+    ];
+    for (const id of roomIconIds) {
+        if (!lineIds.includes(id)) {
+            errors.push(`rooms.ts: the room icon "${id}" is not in lines/lines.json`);
+        }
+    }
+
     if (errors.length) {
         console.error(`Found ${errors.length} problem(s) in src/Components/IconLibrary/list:\n`);
         for (const error of errors) {
@@ -217,11 +300,11 @@ function createIconLibrary(): void {
         process.exit(1);
     }
 
-    const lines = [
+    const fileLines = [
         '// Generated by "npm run icon-library" from src/Components/IconLibrary/list/*.json - do not edit.',
         `// The icons are taken from Material Design Icons ${mdiVersion} (https://pictogrammers.com/library/mdi/),`,
         '// licensed under the Apache License 2.0.',
-        "import type { IconLibraryCategory, IconLibraryItem } from './types';",
+        "import type { IconLibraryCategory, IconLibraryItem, IconLibraryLineItem } from './types';",
         '',
         `export const ICON_LIBRARY_CATEGORIES: IconLibraryCategory[] = ${JSON.stringify(categories)};`,
         '',
@@ -229,9 +312,31 @@ function createIconLibrary(): void {
         ...icons.map(icon => `    ${JSON.stringify(icon)},`),
         '];',
         '',
+        `// Line icons: drawn with strokes in currentColor. From Lucide ${lucideVersion} (https://lucide.dev),`,
+        '// licensed under the ISC license, and drawn for ioBroker in the same style (lines/drawings.json).',
+        'export const ICON_LIBRARY_LINES: IconLibraryLineItem[] = [',
+        ...lines.map(icon => `    ${JSON.stringify(icon)},`),
+        '];',
+        '',
     ];
-    writeFileSync(`${folder}/iconLibraryData.ts`, lines.join('\n'));
-    console.log(`Icon library: ${icons.length} icons in ${categories.length} categories`);
+    writeFileSync(`${folder}/iconLibraryData.ts`, fileLines.join('\n'));
+
+    const roomLines = [
+        '// Generated by "npm run icon-library" from src/Components/IconLibrary/lines - do not edit.',
+        `// The line icons of the rooms, from Lucide ${lucideVersion} (ISC license) and drawn for ioBroker.`,
+        "import type { IconLibraryLineNode } from './types';",
+        '',
+        'export const ROOM_LINE_ICONS: Record<string, IconLibraryLineNode> = {',
+        ...roomIconIds.map(
+            id => `    ${JSON.stringify(id)}: ${JSON.stringify(lines.find(icon => icon.id === id)?.l)},`,
+        ),
+        '};',
+        '',
+    ];
+    writeFileSync(`${folder}/roomLineIcons.ts`, roomLines.join('\n'));
+    console.log(
+        `Icon library: ${icons.length} icons in ${categories.length} categories, ${lines.length} line icons, ${roomIconIds.length} room icons`,
+    );
 }
 
 function copyAllFiles(): void {

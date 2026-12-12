@@ -31,11 +31,26 @@ export { IconSelector } from './Components/IconSelector';
 export {
     loadIconLibrary,
     getIconLibrarySvg,
+    getIconLibraryLineSvgCode,
     getIconLibraryName,
     isIconLibraryMatch,
     type IconLibrary,
 } from './Components/IconLibrary/iconLibrary';
-export type { IconLibraryCategory, IconLibraryItem } from './Components/IconLibrary/types';
+export type {
+    IconLibraryCategory,
+    IconLibraryItem,
+    IconLibraryLineItem,
+    IconLibraryLineNode,
+} from './Components/IconLibrary/types';
+export {
+    getIconRoomLook,
+    getIconRoomColor,
+    isOwnRoomIcon,
+    ICON_ROOM_HUES,
+    type IconRoomLook,
+    type IconRoomKind,
+    type IconRoomHue,
+} from './Components/IconLibrary/rooms';
 export { getClassicIconTemplates, type ClassicIconTemplate } from './Components/IconLibrary/classicIcons';
 export { Image } from './Components/Image';
 export { DeviceTypeSelector } from './Components/DeviceType/DeviceTypeSelector';
@@ -132,6 +147,7 @@ export { type IconProps } from './Components/Icon';
 export { type IconsIconProps } from './icons/types';
 export { IconAdapter } from './icons/IconAdapter';
 export { IconAlias } from './icons/IconAlias';
+export { IconRoom, type IconRoomProps } from './icons/IconRoom';
 export { IconButtonImage } from './icons/IconButtonImage';
 export { IconChannel } from './icons/IconChannel';
 export { IconClearFilter } from './icons/IconClearFilter';

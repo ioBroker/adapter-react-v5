@@ -13,6 +13,8 @@ import {
     ListItemButton,
     ListItemText,
     TextField,
+    ToggleButton,
+    ToggleButtonGroup,
 } from '@mui/material';
 
 import { Close as CloseIcon, Clear as ClearIcon } from '@mui/icons-material';
@@ -21,7 +23,12 @@ import { Icon } from './Icon';
 import { Utils } from './Utils';
 import { getClassicIconTemplates } from './IconLibrary/classicIcons';
 import { getIconLibraryName, getIconLibrarySvg, isIconLibraryMatch, loadIconLibrary } from './IconLibrary/iconLibrary';
-import type { IconLibraryCategory, IconLibraryItem } from './IconLibrary/types';
+import type {
+    IconLibraryCategory,
+    IconLibraryItem,
+    IconLibraryLineItem,
+    IconLibraryLineNode,
+} from './IconLibrary/types';
 import type { Translate } from '../types';
 
 const styles: Record<string, any> = {
@@ -37,6 +44,12 @@ const styles: Record<string, any> = {
     filter: {
         flexGrow: 1,
         minWidth: 160,
+    },
+    style: {
+        '& .MuiToggleButton-root': {
+            textTransform: 'none',
+            py: 0.25,
+        },
     },
     content: {
         display: 'flex',
@@ -130,19 +143,36 @@ interface IconSelectorProps {
 interface ShownIcon {
     key: string;
     name: string;
-    /** SVG path of an icon of the library */
+    /** SVG path of a filled icon of the library */
     path?: string;
+    /** Drawing of a line icon of the library */
+    lines?: IconLibraryLineNode;
     /** URL or data URL of a classic or own icon */
     src?: string;
 }
 
+/** Line icons (modern) or filled icons (Material Design Icons) */
+type IconStyle = 'line' | 'filled';
+
+const STYLE_KEY = 'iconSelector.style';
+
+function readStyle(): IconStyle {
+    try {
+        return window.localStorage.getItem(STYLE_KEY) === 'filled' ? 'filled' : 'line';
+    } catch {
+        return 'line';
+    }
+}
+
 interface IconSelectorState {
     opened: boolean;
+    style: IconStyle;
     filter: string;
     loading: boolean;
     category: string;
     categories: IconLibraryCategory[] | null;
     libraryIcons: IconLibraryItem[] | null;
+    lineIcons: IconLibraryLineItem[] | null;
     /** Classic room and device icons by category */
     classicIcons: Record<string, ShownIcon[]> | null;
     /** Icons given in `props.icons` */
@@ -155,11 +185,13 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
 
         this.state = {
             opened: false,
+            style: readStyle(),
             filter: '',
             loading: false,
             category: props.onlyDevices ? 'lighting' : 'rooms',
             categories: null,
             libraryIcons: null,
+            lineIcons: null,
             classicIcons: null,
             ownIcons: null,
         };
@@ -250,6 +282,7 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
                             this.setState({
                                 categories: library.categories,
                                 libraryIcons: library.icons,
+                                lineIcons: library.lines,
                                 loading: false,
                             });
                         } catch (error) {
@@ -257,6 +290,7 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
                             this.setState({
                                 categories: FALLBACK_CATEGORIES,
                                 libraryIcons: [],
+                                lineIcons: [],
                                 category: FALLBACK_CATEGORIES[0].id,
                                 loading: false,
                             });
@@ -268,7 +302,12 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
     }
 
     private select(icon: ShownIcon): void {
-        const value = icon.path ? getIconLibrarySvg(icon.path) : icon.src || '';
+        let value = icon.src || '';
+        if (icon.lines) {
+            value = getIconLibrarySvg(icon.lines);
+        } else if (icon.path) {
+            value = getIconLibrarySvg(icon.path);
+        }
         this.setState({ opened: false }, () => (this.props.onSelect || this.props.onChange)?.(value));
     }
 
@@ -280,12 +319,11 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
             return filter ? ownIcons.filter(icon => icon.name.toLowerCase().includes(filter)) : ownIcons;
         }
 
-        const toShown = (icon: IconLibraryItem): ShownIcon => ({
-            key: icon.id,
-            name: getIconLibraryName(icon, this.props.lang),
-            path: icon.p,
-        });
-        const libraryIcons = this.state.libraryIcons || [];
+        const toShown = (icon: IconLibraryItem | IconLibraryLineItem): ShownIcon =>
+            'l' in icon
+                ? { key: `line-${icon.id}`, name: getIconLibraryName(icon, this.props.lang), lines: icon.l }
+                : { key: icon.id, name: getIconLibraryName(icon, this.props.lang), path: icon.p };
+        const libraryIcons = this.getStyleIcons();
         const classicIcons = this.state.classicIcons || {};
 
         if (filter) {
@@ -302,11 +340,35 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
         return libraryIcons.filter(icon => icon.c === this.state.category).map(toShown);
     }
 
+    /** Icons of the library in the chosen style */
+    private getStyleIcons(): (IconLibraryItem | IconLibraryLineItem)[] {
+        return (this.state.style === 'line' ? this.state.lineIcons : this.state.libraryIcons) || [];
+    }
+
+    private setStyle(style: IconStyle): void {
+        try {
+            window.localStorage.setItem(STYLE_KEY, style);
+        } catch {
+            // the choice is not remembered
+        }
+        let category = this.state.category;
+        const categories = this.state.categories || [];
+        const current = categories.find(c => c.id === category);
+        // stay in the category, if it has icons in the other style too
+        if (current && !current.builtin) {
+            const icons = (style === 'line' ? this.state.lineIcons : this.state.libraryIcons) || [];
+            if (!icons.find(icon => icon.c === category)) {
+                category = categories.find(c => !c.builtin)?.id || category;
+            }
+        }
+        this.setState({ style, category });
+    }
+
     private getCount(category: IconLibraryCategory): number {
         if (category.builtin) {
             return this.state.classicIcons?.[category.id]?.length || 0;
         }
-        return (this.state.libraryIcons || []).filter(icon => icon.c === category.id).length;
+        return this.getStyleIcons().filter(icon => icon.c === category.id).length;
     }
 
     private renderIcon(icon: ShownIcon): React.JSX.Element {
@@ -318,7 +380,19 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
                 sx={styles.iconButton}
                 onClick={() => this.select(icon)}
             >
-                {icon.path ? (
+                {icon.lines ? (
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={styles.icon}
+                    >
+                        {icon.lines.map(([tag, attrs], i) => React.createElement(tag, { key: i, ...attrs }))}
+                    </svg>
+                ) : icon.path ? (
                     <svg
                         viewBox="0 0 24 24"
                         style={styles.icon}
@@ -349,16 +423,18 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
                 dense
                 sx={styles.categories}
             >
-                {categories.map(category => (
-                    <ListItemButton
-                        key={category.id}
-                        selected={!this.state.filter && category.id === this.state.category}
-                        onClick={() => this.setState({ category: category.id, filter: '' })}
-                    >
-                        <ListItemText primary={getIconLibraryName(category, this.props.lang)} />
-                        <span style={styles.count}>{this.getCount(category)}</span>
-                    </ListItemButton>
-                ))}
+                {categories
+                    .filter(category => category.builtin || this.getCount(category))
+                    .map(category => (
+                        <ListItemButton
+                            key={category.id}
+                            selected={!this.state.filter && category.id === this.state.category}
+                            onClick={() => this.setState({ category: category.id, filter: '' })}
+                        >
+                            <ListItemText primary={getIconLibraryName(category, this.props.lang)} />
+                            <span style={styles.count}>{this.getCount(category)}</span>
+                        </ListItemButton>
+                    ))}
             </List>
         );
     }
@@ -376,6 +452,18 @@ export class IconSelector extends Component<IconSelectorProps, IconSelectorState
             >
                 <DialogTitle sx={styles.title}>
                     <span>{this.props.t('ra_Select predefined icon')}</span>
+                    {this.props.icons ? null : (
+                        <ToggleButtonGroup
+                            exclusive
+                            size="small"
+                            sx={styles.style}
+                            value={this.state.style}
+                            onChange={(_e, style: IconStyle | null) => style && this.setStyle(style)}
+                        >
+                            <ToggleButton value="line">{this.props.t('ra_Line icons')}</ToggleButton>
+                            <ToggleButton value="filled">{this.props.t('ra_Filled icons')}</ToggleButton>
+                        </ToggleButtonGroup>
+                    )}
                     <TextField
                         variant="standard"
                         margin="dense"
