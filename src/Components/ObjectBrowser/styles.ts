@@ -263,6 +263,16 @@ export const styles: Record<string, any> = {
         gap: '2px',
         mr: '4px',
     },
+    /** Holds one status icon, so that its tooltip has an element to attach to */
+    cellIdStatusIcon: {
+        display: 'inline-flex',
+        flexShrink: 0,
+    },
+    /** Second line in the tooltip of a status icon: the state it comes from */
+    cellIdStatusTooltipId: {
+        fontSize: 10,
+        opacity: 0.8,
+    },
     /** Marker of an ID that is used somewhere (e.g. in a script), with the number of the places */
     cellIdUsage: {
         display: 'inline-flex',

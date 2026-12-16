@@ -549,9 +549,9 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             ownerGroup: props.t('ra_Owner group'),
             ownerUser: props.t('ra_Owner user'),
             showAll: props.t('ra_show_all'),
-            deviceError: props.t('ra_Error'),
-            deviceDisconnected: props.t('ra_Disconnected'),
-            deviceConnected: props.t('ra_Connected'),
+            deviceError: props.t('ra_Device reports an error'),
+            deviceDisconnected: props.t('ra_Device is not connected'),
+            deviceConnected: props.t('ra_Device is connected'),
 
             aclOwner_read_object: props.t('ra_aclOwner_read_object'),
             aclOwner_read_state: props.t('ra_aclOwner_read_state'),

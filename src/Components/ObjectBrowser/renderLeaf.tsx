@@ -127,6 +127,19 @@ export function renderTooltipAccessControl(that: ObjectBrowserClass, acl: ioBrok
     ) : null;
 }
 
+/** Tooltip of a status icon of a device: what it says and the state it comes from */
+function renderStatusTooltip(text: string, stateId: string, val?: ioBroker.StateValue): JSX.Element {
+    return (
+        <>
+            <div>{text}</div>
+            <div style={styles.cellIdStatusTooltipId}>
+                {/* an error state may hold the code or the text of the error */}
+                {val === undefined || val === null || typeof val === 'boolean' ? stateId : `${stateId}: ${String(val)}`}
+            </div>
+        </>
+    );
+}
+
 export function renderColumnButtons(
     that: ObjectBrowserClass,
     id: string,
@@ -977,20 +990,25 @@ export function renderLeaf(
             invertBackground = false;
             colorSet = true;
             icons.push(
-                <IconError
+                <Tooltip
                     key="error"
-                    // title={that.texts.deviceError}
-                    style={that.styles.iconDeviceError}
-                />,
+                    title={renderStatusTooltip(that.texts.deviceError, ids.errorId, that.states[ids.errorId].val)}
+                    slotProps={{ popper: { sx: styles.tooltip } }}
+                >
+                    <IconError style={that.styles.iconDeviceError} />
+                </Tooltip>,
             );
         }
 
         // onlineId has priority over offlineId
         let online: boolean | null = null;
+        let onlineId = '';
         if (ids.onlineId && that.states[ids.onlineId]) {
             online = !!that.states[ids.onlineId].val;
+            onlineId = ids.onlineId;
         } else if (ids.offlineId && that.states[ids.offlineId]) {
             online = !that.states[ids.offlineId].val;
+            onlineId = ids.offlineId;
         }
         if (online !== null) {
             if (!colorSet) {
@@ -1003,12 +1021,23 @@ export function renderLeaf(
             }
             // one element for both states, so that a change is animated: the slash draws itself or disappears
             icons.push(
-                <IconConnectionState
+                <Tooltip
                     key="conn"
-                    fontSize={20}
-                    state={online ? 'connected' : 'disconnected'}
-                    style={online ? that.styles.iconDeviceConnected : that.styles.iconDeviceDisconnected}
-                />,
+                    title={renderStatusTooltip(
+                        online ? that.texts.deviceConnected : that.texts.deviceDisconnected,
+                        onlineId,
+                    )}
+                    slotProps={{ popper: { sx: styles.tooltip } }}
+                >
+                    {/* the animated icon takes no ref, but the tooltip needs an element for it */}
+                    <span style={styles.cellIdStatusIcon}>
+                        <IconConnectionState
+                            fontSize={20}
+                            state={online ? 'connected' : 'disconnected'}
+                            style={online ? that.styles.iconDeviceConnected : that.styles.iconDeviceDisconnected}
+                        />
+                    </span>
+                </Tooltip>,
             );
         }
     }
