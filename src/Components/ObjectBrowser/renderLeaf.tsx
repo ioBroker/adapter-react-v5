@@ -961,7 +961,11 @@ export function renderLeaf(
         invertBackground = false;
     }
 
-    const icons = [];
+    // from left to right: where the ID is used, error, connection. A device keeps the places of error and connection
+    // also when it shows none of them, so that the icons of all devices stand one below the other (#3807 of admin)
+    const icons: JSX.Element[] = [];
+    let errorIcon: JSX.Element | null = null;
+    let connectionIcon: JSX.Element | null = null;
 
     if (common?.statusStates) {
         const ids: Record<string, string> = {};
@@ -989,14 +993,14 @@ export function renderLeaf(
             checkColor = that.props.themeType === 'dark' ? COLOR_NAME_ERROR_DARK : COLOR_NAME_ERROR_LIGHT;
             invertBackground = false;
             colorSet = true;
-            icons.push(
+            errorIcon = (
                 <Tooltip
                     key="error"
                     title={renderStatusTooltip(that.texts.deviceError, ids.errorId, that.states[ids.errorId].val)}
                     slotProps={{ popper: { sx: styles.tooltip } }}
                 >
                     <IconError style={that.styles.iconDeviceError} />
-                </Tooltip>,
+                </Tooltip>
             );
         }
 
@@ -1020,7 +1024,7 @@ export function renderLeaf(
                 invertBackground = false;
             }
             // one element for both states, so that a change is animated: the slash draws itself or disappears
-            icons.push(
+            connectionIcon = (
                 <Tooltip
                     key="conn"
                     title={renderStatusTooltip(
@@ -1037,7 +1041,7 @@ export function renderLeaf(
                             style={online ? that.styles.iconDeviceConnected : that.styles.iconDeviceDisconnected}
                         />
                     </span>
-                </Tooltip>,
+                </Tooltip>
             );
         }
     }
@@ -1080,6 +1084,22 @@ export function renderLeaf(
                     {usage.count + (usage.patterns || 0)}
                 </Box>
             </Tooltip>,
+        );
+    }
+    if (common?.statusStates) {
+        icons.push(
+            errorIcon || (
+                <span
+                    key="error"
+                    style={styles.cellIdStatusSlot}
+                />
+            ),
+            connectionIcon || (
+                <span
+                    key="conn"
+                    style={styles.cellIdStatusSlot}
+                />
+            ),
         );
     }
 

@@ -256,12 +256,19 @@ export const styles: Record<string, any> = {
         height: SMALL_BUTTON_SIZE,
     },
     cellIdIconOwn: {},
-    /** Online, offline and error of a device, in front of its icon */
+    /** Where the ID is used, error and connection of a device, in this order, in front of its icon */
     cellIdStatusIcons: {
         alignItems: 'center',
         flexShrink: 0,
         gap: '2px',
         mr: '4px',
+    },
+    /** The place of a status icon that a device does not show at the moment: the others stay where they are */
+    cellIdStatusSlot: {
+        display: 'inline-block',
+        flexShrink: 0,
+        width: 20,
+        height: 20,
     },
     /** Holds one status icon, so that its tooltip has an element to attach to */
     cellIdStatusIcon: {

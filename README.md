@@ -918,6 +918,7 @@ You can find the migration instructions:
 -->
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) `ObjectBrowser`: the connection and error icons of a device have a tooltip with their meaning and the state they come from
+- (@GermanBluefox) `ObjectBrowser`: the usages stand left of the error and connection icons of a device, and these keep their places, so that the icons of all devices stand one below the other
 
 ### 10.4.15 (2026-12-12)
 - (@GermanBluefox) Added: 261 line icons in the icon library (`ICON_LIBRARY_LINES`, drawn with strokes in `currentColor`): rooms, lighting, openings, climate, energy, security, appliances, media, weather, people and controls, with a name in all 11 languages. Most come from Lucide (ISC license); 38 that smart homes need are drawn for ioBroker in the same style (window open and tilted, roller shutter, awning, radiator valve, heat pump, home battery, inverter, smart meter, robot mower and more)
