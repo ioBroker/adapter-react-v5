@@ -101,8 +101,40 @@ export class Router<P = {}, S = {}> extends Component<P, S> {
                 }
             }
         }
-        if (window.location.hash !== hash) {
-            window.location.hash = hash;
+        Router.setHash(hash);
+    }
+
+    /**
+     * Shows another hash in the address without a navigation.
+     *
+     * Setting `location.hash` is a navigation, even if the page stays the same. Safari 27 runs a page that comes over
+     * plain HTTP from a LAN address (e.g. `http://192.168.1.10:8081`) in a separate "EnhancedSecurity" process, and
+     * every navigation of such a page loads the whole page again: in admin, every click on another object did.
+     * `history.pushState` is no navigation, and going back or forward between its entries is none either. It sends no
+     * `hashchange`, so that is sent here, as a task, like the browser sends it after setting `location.hash`.
+     *
+     * @param hash the new hash, with or without "#", e.g. `#tab-objects/select/hue.0`
+     */
+    static setHash(hash: string): void {
+        const target = `#${hash.replace(/^#/, '')}`;
+        // an empty hash is "" in `location.hash`
+        if ((window.location.hash || '#') === target) {
+            return;
         }
+        const oldURL = window.location.href;
+        // compared as addresses: "#Büro" and "#B%C3%BCro" are the same
+        const newURL = new URL(target, oldURL).href;
+        if (newURL === oldURL) {
+            return;
+        }
+        try {
+            window.history.pushState(window.history.state, '', newURL);
+        } catch (e) {
+            // a sandboxed frame may not change the history
+            console.warn(`Cannot change the address without a navigation: ${e as Error}`);
+            window.location.hash = target;
+            return;
+        }
+        setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL })), 0);
     }
 }

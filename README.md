@@ -916,6 +916,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `Router`: `doNavigate` and the new `Router.setHash` change the hash with `history.pushState` and send `hashchange` themselves: Safari 27 loaded the whole page again on every change of `location.hash` when it came over plain HTTP from a LAN address (ioBroker/ioBroker.admin#3819)
+
 ### 10.4.16 (2026-12-16)
 - (@GermanBluefox) `ObjectBrowser`: the connection and error icons of a device have a tooltip with their meaning and the state they come from
 - (@GermanBluefox) `ObjectBrowser`: the usages stand left of the error and connection icons of a device, and these keep their places, so that the icons of all devices stand one below the other
