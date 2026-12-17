@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.4.16",
+        "@iobroker/gui-components": "^10.4.17",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -916,7 +916,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.4.17 (2026-12-17)
 - (@GermanBluefox) `Router`: `doNavigate` and the new `Router.setHash` change the hash with `history.pushState` and send `hashchange` themselves: Safari 27 loaded the whole page again on every change of `location.hash` when it came over plain HTTP from a LAN address (ioBroker/ioBroker.admin#3819)
 
 ### 10.4.16 (2026-12-16)
