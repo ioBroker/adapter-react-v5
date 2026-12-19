@@ -398,8 +398,11 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         filter.expertMode =
             props.expertMode !== undefined
                 ? props.expertMode
-                : (((window as any)._sessionStorage as Storage) || window.sessionStorage).getItem('App.expertMode') ===
-                  'true';
+                : props.defaultExpertMode !== undefined
+                  ? props.defaultExpertMode
+                  : (((window as any)._sessionStorage as Storage) || window.sessionStorage).getItem(
+                        'App.expertMode',
+                    ) === 'true';
         this.tableRef = createRef();
 
         this.visibleCols = props.columns || this.screenWidths[props.width || 'lg'].fields;

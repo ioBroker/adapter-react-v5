@@ -33,6 +33,7 @@
     "type-locationOne": "Position as one state",
     "type-lock": "Lock",
     "type-media": "Media-player",
+    "type-modeSelect": "Mode selection",
     "type-motion": "Motion sensor",
     "type-percentage": "Percentage",
     "type-pressure": "Pressure",

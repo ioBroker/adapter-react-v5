@@ -34,6 +34,7 @@ import {
     MdControlCamera as TypeIconController,
     MdAir as TypeIconAirQuality,
     MdElectricMeter as TypeIconElectricity,
+    MdTune as TypeIconModeSelect,
 } from 'react-icons/md';
 import { WiCloudy as TypeIconWeather } from 'react-icons/wi';
 import { IoIosRadioButtonOn as TypeIconButtonSensor } from 'react-icons/io';
@@ -131,6 +132,7 @@ const TYPE_ICONS: Record<TypesExtended, React.FC<IconPropsSVG>> = {
     [Types.temperature]: TypeIconTemperature,
     [Types.thermostat]: TypeIconThermostat,
     [Types.tv]: TypeIconTv,
+    [Types.modeSelect]: TypeIconModeSelect,
     // [Types.valve]: TypeIconValve,
     [Types.vacuumCleaner]: TypeIconVacuumCleaner,
     [Types.volume]: TypeIconVolume,
