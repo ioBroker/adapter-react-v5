@@ -58,7 +58,7 @@
   },
   "homepage": "https://github.com/ioBroker/adapter-react-v5#readme",
   "dependencies": {
-    "@iobroker/js-controller-common": "^7.2.5",
+    "@iobroker/js-controller-common": "^8.0.2",
     "@iobroker/js-controller-common-db": "^7.2.5",
     "@iobroker/socket-client": "^5.5.0",
     "@iobroker/type-detector": "^6.2.0",
