@@ -10,9 +10,15 @@ export function Home(props: IconPropsSVG): React.JSX.Element {
             {...props}
         >
             <path
-                className="path stOff"
+                className="path"
                 d="M0 109v36.3c0 5.3 3.7 9.7 8.3 9.7h50.1v-23h37v23H153V84H0l28.4-29V13h18.1v24l30-37 66.2 69"
-                fill="none"
+                style={{
+                    stroke: 'currentColor',
+                    fill: 'none',
+                    strokeWidth: 12,
+                    strokeLinejoin: 'round',
+                    strokeMiterlimit: 10,
+                }}
             />
         </svg>
     );
