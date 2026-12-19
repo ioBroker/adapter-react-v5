@@ -916,6 +916,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `Home` (device type icon): the icon is drawn with the current text color; before it had no stroke and was invisible
+
 ### 10.4.18 (2026-12-19)
 - (@GermanBluefox) `ObjectBrowser`: the button for the usages in the toolbar is drawn as big as the other icons there, not bigger
 
