@@ -916,6 +916,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `ObjectBrowser`: the button for the usages in the toolbar is drawn as big as the other icons there, not bigger
+
 ### 10.4.17 (2026-12-17)
 - (@GermanBluefox) `Router`: `doNavigate` and the new `Router.setHash` change the hash with `history.pushState` and send `hashchange` themselves: Safari 27 loaded the whole page again on every change of `location.hash` when it came over plain HTTP from a LAN address (ioBroker/ioBroker.admin#3819)
 

@@ -212,7 +212,8 @@ function getUsageButton(that: ObjectBrowserClass): JSX.Element {
                     onClick={e => that.setState({ showUsageMenu: e.currentTarget })}
                     size="large"
                 >
-                    {that.props.usagesLoading ? <CircularProgress size={20} /> : <IconUsage />}
+                    {/* the hub fills its whole box, the other icons of the toolbar draw 14 to 18 px: as big as "1" */}
+                    {that.props.usagesLoading ? <CircularProgress size={18} /> : <IconUsage sx={{ fontSize: 18 }} />}
                 </IconButton>
             </Tooltip>
             <Menu
