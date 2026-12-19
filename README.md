@@ -441,6 +441,32 @@ class MyComponent extends Component<MyComponentProps, { showSelectId: boolean; s
 }
 ```
 
+Besides the tree of objects, the dialog shows the devices that `@iobroker/type-detector` finds, by room or by function.
+It opens in "Rooms" if there are rooms, and remembers the view the user chose per `dialogName`. What comes back are
+state IDs, as from the tree, so nothing has to change in a caller. The filters of the caller (`filterFunc`,
+`customFilter`, `filters.role`, `root`) apply to the states there too. States with `common.expert` are hidden without
+expert mode, and a hint tells how many.
+
+| Property      | Description                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `defaultView` | `'objects'`, `'rooms'` or `'functions'`: the view to open with, as long as the user chose none      |
+| `deviceTypes` | Only these kinds of devices in the views by room and by function, e.g. `['blind', 'dimmer']`        |
+| `allowDevice` | A click on a device chooses it as a whole: `onOk` gets its main state and the device as third value |
+
+```tsx
+<DialogSelectID
+    socket={socket}
+    theme={theme}
+    dialogName="myWidget"
+    deviceTypes={[Types.blind]}
+    allowDevice
+    onOk={(id, name, device) => {
+        // device: { id, type, name, mainStateId, rooms, functions, states: { SET: '...', ACTUAL: '...' }, expert }
+    }}
+    onClose={() => setShowDialog(false)}
+/>
+```
+
 #### DialogSelectDiskPath
 
 Selects a file or a folder on the disk of an ioBroker host (not in the ioBroker file storage like `DialogSelectFile`).
@@ -918,6 +944,8 @@ You can find the migration instructions:
 -->
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) `ObjectBrowser`/`DialogSelectID`: with `types` without `state` (e.g. to select a device), a device shows its connection and error icons again; the states of its `statusStates` were not loaded
+- (@GermanBluefox) `DialogSelectID`: new views "Rooms" and "Functions" with the devices of type-detector
+- (@GermanBluefox) `DeviceTypeIcon`: icon and name for the device type `modeSelect`
 
 ### 10.4.19 (2026-12-19)
 - (@GermanBluefox) `Home` (device type icon): the icon is drawn with the current text color; before it had no stroke and was invisible

@@ -54,6 +54,7 @@ export {
 export { getClassicIconTemplates, type ClassicIconTemplate } from './Components/IconLibrary/classicIcons';
 export { Image } from './Components/Image';
 export { DeviceTypeSelector } from './Components/DeviceType/DeviceTypeSelector';
+export { DeviceSelector, type DeviceSelectorProps, type DeviceSelectorView } from './Components/DeviceSelector';
 export { DeviceTypeIcon } from './Components/DeviceType/DeviceTypeIcon';
 export { STATES_NAME_ICONS } from './Components/DeviceType/DeviceTypeOptions';
 export { extendDeviceTypeTranslation } from './Components/DeviceType/deviceTypeTranslations';
@@ -174,7 +175,7 @@ export { DialogError } from './Dialogs/Error';
 export { DialogError as Error } from './Dialogs/Error'; // deprecated
 export { DialogMessage } from './Dialogs/Message';
 export { DialogMessage as Message } from './Dialogs/Message'; // deprecated
-export { DialogSelectID, type SelectIDFilters } from './Dialogs/SelectID';
+export { DialogSelectID, type SelectIDFilters, type SelectIDView } from './Dialogs/SelectID';
 export { DialogSelectID as SelectID } from './Dialogs/SelectID'; // deprecated
 export { DialogSelectFile } from './Dialogs/SelectFile';
 export { DialogSelectFile as SelectFile } from './Dialogs/SelectFile'; // deprecated
