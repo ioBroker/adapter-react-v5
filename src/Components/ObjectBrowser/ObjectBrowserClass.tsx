@@ -23,6 +23,7 @@ import {
     ROW_HEIGHT,
     TREND_DURATION,
     ACK_DURATION,
+    addStatusStates,
     applyFilter,
     buildTree,
     findNode,
@@ -738,6 +739,10 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                         this.objects[id] = objects[id];
                     }
                 });
+                // the connection and error icons of a device need its status states, also when no states are shown
+                if (!propsTypes.includes('state')) {
+                    addStatusStates(objects, this.objects);
+                }
             } else {
                 this.objects = objects;
             }

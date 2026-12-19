@@ -916,6 +916,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `ObjectBrowser`/`DialogSelectID`: with `types` without `state` (e.g. to select a device), a device shows its connection and error icons again; the states of its `statusStates` were not loaded
+
 ### 10.4.19 (2026-12-19)
 - (@GermanBluefox) `Home` (device type icon): the icon is drawn with the current text color; before it had no stroke and was invisible
 
