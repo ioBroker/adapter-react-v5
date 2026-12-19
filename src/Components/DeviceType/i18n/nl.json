@@ -35,6 +35,7 @@
     "type-media": "media",
     "type-motion": "beweging",
     "type-percentage": "Percentage",
+    "type-presence": "Aanwezigheidssensor",
     "type-pressure": "Druk",
     "type-pump": "Pomp",
     "type-rgb": "R,G,B-licht - afzonderlijke waarden",

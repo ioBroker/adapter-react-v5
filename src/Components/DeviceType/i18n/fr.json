@@ -35,6 +35,7 @@
     "type-media": "médias",
     "type-motion": "mouvement",
     "type-percentage": "Pourcentage",
+    "type-presence": "Détecteur de présence",
     "type-pressure": "Pression",
     "type-pump": "Pompe",
     "type-rgb": "Lumière R,V,B - valeurs séparées",

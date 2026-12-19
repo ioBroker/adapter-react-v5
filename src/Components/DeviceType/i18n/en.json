@@ -35,6 +35,7 @@
     "type-media": "Media-player",
     "type-motion": "Motion sensor",
     "type-percentage": "Percentage",
+    "type-presence": "Presence sensor",
     "type-pressure": "Pressure",
     "type-pump": "Pump",
     "type-rgb": "R,G,B light - separate states",
