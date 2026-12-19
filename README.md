@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.4.18",
+        "@iobroker/gui-components": "^10.4.19",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -916,7 +916,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.4.19 (2026-12-19)
 - (@GermanBluefox) `Home` (device type icon): the icon is drawn with the current text color; before it had no stroke and was invisible
 
 ### 10.4.18 (2026-12-19)
