@@ -93,6 +93,17 @@ const STATE_LABELS = [
 
 let cache: { objects: Record<string, ioBroker.Object>; lang: string; ts: number; catalog: DeviceCatalog } | null = null;
 
+/**
+ * Connections whose objects were read from the server once.
+ *
+ * Without `update`, `getObjects()` answers from the cache of the connection, and that cache is not complete unless
+ * someone filled it: `doNotLoadAllObjects` is the default, so it holds only `system.config` (web) or nothing at all
+ * (admin). The ObjectBrowser reads with `update` on its first mount, but it cannot be relied upon here - the dialog
+ * may open in a room before the tree was ever shown, and admin loads the tree through its objects worker, which
+ * leaves the cache of the connection empty.
+ */
+const objectsRead = new WeakSet<Connection>();
+
 export interface DeviceSelectorProps {
     socket: Connection;
     /** Group the devices by room or by function */
@@ -339,6 +350,13 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
     const [values, setValues] = useState<Record<string, ioBroker.State | null | undefined>>({});
     const storageKey = `${props.dialogName}.${view}`;
     const [groupId, setGroupId] = useState<string | null>(null);
+    // Rooms and functions have groups of their own. The dialog keeps this component when it switches between them,
+    // so the group of the other view has to go, and the start group is chosen anew for this one.
+    const [groupView, setGroupView] = useState(view);
+    if (groupView !== view) {
+        setGroupView(view);
+        setGroupId(null);
+    }
 
     const onAllLoaded = useRef(props.onAllLoaded);
     useEffect(() => {
@@ -351,7 +369,8 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
     useEffect(() => {
         const controller = new AbortController();
         (async (): Promise<void> => {
-            const allObjects = await socket.getObjects(false, true);
+            const allObjects = (await socket.getObjects(!objectsRead.has(socket), true)) || {};
+            objectsRead.add(socket);
             setObjects(allObjects);
             if (cache?.objects === allObjects && cache.lang === lang && Date.now() - cache.ts < CACHE_TTL) {
                 setCatalog(cache.catalog);
