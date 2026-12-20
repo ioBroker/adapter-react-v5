@@ -942,6 +942,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" said there were no rooms or functions when the dialog opened in them before the object tree was ever shown (in vis-2 and admin)
+- (@GermanBluefox) `DialogSelectID`: switching between "Rooms" and "Functions" showed no devices until a group was clicked
+
 ### 10.5.0 (2026-12-19)
 - (@GermanBluefox) `DialogSelectID`: new views "Rooms" and "Functions" with the devices of type-detector
 - (@GermanBluefox) `DeviceTypeIcon`: icon and name for the device type `modeSelect`
