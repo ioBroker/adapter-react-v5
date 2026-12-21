@@ -106,7 +106,7 @@ const objectsRead = new WeakSet<Connection>();
 
 export interface DeviceSelectorProps {
     socket: Connection;
-    /** Group the devices by room or by function */
+    /** By room and then by function, or by function and then by room */
     view: DeviceSelectorView;
     lang: ioBroker.Languages;
     theme: IobTheme;
@@ -251,11 +251,11 @@ const styles: Record<string, any> = {
         overflowY: 'auto',
         borderRight: `1px solid ${theme.palette.divider}`,
     }),
-    group: (theme: IobTheme, selected: boolean) => ({
+    group: (theme: IobTheme, selected: boolean, second?: boolean) => ({
         display: 'flex',
         alignItems: 'center',
-        gap: 1,
-        py: 0.75,
+        gap: second ? 0.75 : 1,
+        py: second ? 0.5 : 0.75,
         pr: 1,
         cursor: 'pointer',
         borderRadius: 1,
@@ -263,7 +263,24 @@ const styles: Record<string, any> = {
         '&:hover': { background: theme.palette.action.hover },
     }),
     groupIcon: { width: 20, height: 20, flexShrink: 0 },
+    subIcon: { width: 16, height: 16, flexShrink: 0 },
+    // on a phone, the names need the place
+    groupArrow: {
+        display: { xs: 'none', sm: 'block' },
+        width: 16,
+        height: 16,
+        flexShrink: 0,
+        opacity: 0.6,
+        mr: -0.5,
+    },
     groupName: { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 14 },
+    subName: { fontSize: 13 },
+    // the second level stands on a line that starts below the icon of the first one
+    subGroups: (theme: IobTheme, depth: number) => ({
+        ml: { xs: `${13 + depth * 16}px`, sm: `${33 + depth * 16}px` },
+        mb: 0.5,
+        borderLeft: `1px solid ${theme.palette.primary.main}`,
+    }),
     count: { fontSize: 12, opacity: 0.6 },
     list: { flex: 1, overflowY: 'auto', minWidth: 0 },
     device: (theme: IobTheme, selected: boolean) => ({
@@ -277,14 +294,24 @@ const styles: Record<string, any> = {
         background: selected ? theme.palette.action.selected : undefined,
         '&:hover': { background: selected ? theme.palette.action.selected : theme.palette.action.hover },
     }),
+    // the states of an opened device: a block of their own, on a line that starts below the icon of the device
+    states: (theme: IobTheme) => ({
+        ml: { xs: 2, sm: '49px' },
+        mb: 1,
+        borderLeft: `2px solid ${theme.palette.primary.main}`,
+        borderRadius: '0 4px 4px 0',
+        background: theme.palette.action.hover,
+    }),
     state: (theme: IobTheme, selected: boolean) => ({
         display: 'flex',
         alignItems: 'center',
         gap: 1,
         minHeight: 36,
-        pl: 5,
+        pl: 1.5,
         pr: 1,
+        fontSize: 14,
         cursor: 'pointer',
+        borderRadius: '0 4px 4px 0',
         background: selected ? theme.palette.action.selected : undefined,
         '&:hover': { background: selected ? theme.palette.action.selected : theme.palette.action.hover },
     }),
@@ -297,7 +324,14 @@ const styles: Record<string, any> = {
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
     },
-    id: { fontSize: 11, opacity: 0.55, fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis' },
+    id: {
+        fontSize: 11,
+        opacity: 0.55,
+        fontFamily: 'monospace',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
     value: { fontSize: 13, opacity: 0.85, whiteSpace: 'nowrap', maxWidth: 160, overflow: 'hidden', textAlign: 'right' },
     stateIcon: { width: 18, height: 18, flexShrink: 0, opacity: 0.8 },
     deviceIcon: { width: 24, height: 24, flexShrink: 0 },
@@ -309,7 +343,7 @@ const styles: Record<string, any> = {
         color: theme.palette.expert,
         whiteSpace: 'nowrap',
     }),
-    hint: { pl: 5, py: 0.75, fontSize: 13 },
+    hint: { pl: 1.5, py: 0.75, fontSize: 13 },
     link: (theme: IobTheme) => ({
         color: theme.palette.primary.main,
         cursor: 'pointer',
@@ -334,6 +368,9 @@ const styles: Record<string, any> = {
 /**
  * The devices that type-detector finds, by room or by function: a second way to the states besides the tree.
  *
+ * There are two levels: the chosen room opens and lists the functions of its devices, and the chosen function lists
+ * the rooms. A click on the first level shows all devices in it, a click on the second level only those in both.
+ *
  * What comes back are state IDs, as from the tree, so callers need not change. With `allowDevice`, a device can be
  * chosen as a whole.
  */
@@ -350,12 +387,17 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
     const [values, setValues] = useState<Record<string, ioBroker.State | null | undefined>>({});
     const storageKey = `${props.dialogName}.${view}`;
     const [groupId, setGroupId] = useState<string | null>(null);
+    // the second level: the function in the chosen room, or the room in the chosen function. null - all of them
+    const [subId, setSubId] = useState<string | null>(null);
+    const [groupOpened, setGroupOpened] = useState(true);
     // Rooms and functions have groups of their own. The dialog keeps this component when it switches between them,
     // so the group of the other view has to go, and the start group is chosen anew for this one.
     const [groupView, setGroupView] = useState(view);
     if (groupView !== view) {
         setGroupView(view);
         setGroupId(null);
+        setSubId(null);
+        setGroupOpened(true);
     }
 
     const onAllLoaded = useRef(props.onAllLoaded);
@@ -406,9 +448,29 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
         return buildGroups(view === 'rooms' ? catalog.rooms : catalog.functions);
     }, [catalog, view]);
 
+    // the second level
+    const subGroups = useMemo<Group[]>(() => {
+        if (!catalog) {
+            return [];
+        }
+        return buildGroups(view === 'rooms' ? catalog.functions : catalog.rooms);
+    }, [catalog, view]);
+
     const placesOf = useCallback(
         (item: { rooms: string[]; functions: string[] }): string[] => (view === 'rooms' ? item.rooms : item.functions),
         [view],
+    );
+    const subPlacesOf = useCallback(
+        (item: { rooms: string[]; functions: string[] }): string[] => (view === 'rooms' ? item.functions : item.rooms),
+        [view],
+    );
+    /** In the chosen room and, if one is chosen, in the function too */
+    const isChosen = useCallback(
+        (item: { rooms: string[]; functions: string[] }): boolean =>
+            groupId !== null &&
+            inGroup(placesOf(item), groupId) &&
+            (subId === null || inGroup(subPlacesOf(item), subId)),
+        [groupId, subId, placesOf, subPlacesOf],
     );
 
     const query = search.trim().toLowerCase();
@@ -518,61 +580,110 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
         [groups, counts, otherRows, placesOf],
     );
 
+    // the functions in the chosen room, or the rooms with the chosen function
+    const shownSubGroups = useMemo<{ id: string; group: Group | null; count: number }[]>(() => {
+        if (groupId === null) {
+            return [];
+        }
+        const devices = visibleRows.filter(row => inGroup(placesOf(row.device), groupId));
+        const others = otherRows.filter(row => inGroup(placesOf(row), groupId));
+        const result: { id: string; group: Group | null; count: number }[] = [];
+        for (const group of [...subGroups, null]) {
+            const id = group ? group.id : NO_GROUP;
+            const count = devices.filter(row => inGroup(subPlacesOf(row.device), id)).length;
+            if (count || others.some(row => inGroup(subPlacesOf(row), id))) {
+                result.push({ id, group, count });
+            }
+        }
+        // nothing to choose from, if no device in the room has a function
+        return result.some(item => item.group) ? result : [];
+    }, [groupId, visibleRows, otherRows, subGroups, placesOf, subPlacesOf]);
+
+    // the rooms that open: those with a device that has a function
+    const groupsWithSub = useMemo(() => {
+        const items = [...visibleRows.map(row => row.device), ...otherRows].filter(item => subPlacesOf(item).length);
+        return new Set(
+            [...groups.map(group => group.id), NO_GROUP].filter(id => items.some(item => inGroup(placesOf(item), id))),
+        );
+    }, [groups, visibleRows, otherRows, placesOf, subPlacesOf]);
+
     // where to start: the room of the selected state, the last one, or the first one
     useEffect(() => {
         if (!catalog || groupId !== null) {
             return;
         }
+        const storage: Storage = (window as any)._localStorage || window.localStorage;
         let start: string | undefined;
+        let startSub: string | null = null;
         if (selected.length) {
             const device = catalog.devices.find(item => Object.values(item.states).includes(selected[0]));
             const other = device ? undefined : catalog.other.find(item => item.id === selected[0]);
             if (device) {
                 start = placesOf(device)[0] ?? NO_GROUP;
+                startSub = subPlacesOf(device)[0] ?? null;
                 setExpanded([device.id]);
             } else if (other) {
                 start = placesOf(other)[0] ?? NO_GROUP;
+                startSub = subPlacesOf(other)[0] ?? null;
                 setOtherOpened(true);
             }
         }
         if (start === undefined) {
-            const stored = ((window as any)._localStorage || window.localStorage).getItem(storageKey);
+            const stored = storage.getItem(storageKey);
             if (stored !== null && (stored === NO_GROUP || shownGroups.find(group => group.id === stored))) {
                 start = stored;
+                const storedSub = storage.getItem(`${storageKey}.sub`);
+                // only if there is still something in both of them
+                if (
+                    storedSub !== null &&
+                    [...visibleRows.map(row => row.device), ...otherRows].some(
+                        item => inGroup(placesOf(item), stored) && inGroup(subPlacesOf(item), storedSub),
+                    )
+                ) {
+                    startSub = storedSub;
+                }
             }
         }
         setGroupId(start ?? shownGroups[0]?.id ?? NO_GROUP);
-    }, [catalog, shownGroups, groupId, selected, placesOf, storageKey]);
+        setSubId(startSub);
+    }, [catalog, shownGroups, visibleRows, otherRows, groupId, selected, placesOf, subPlacesOf, storageKey]);
 
-    const selectGroup = (id: string): void => {
+    const selectGroup = (id: string, sub: string | null): void => {
+        const storage: Storage = (window as any)._localStorage || window.localStorage;
+        setSearch('');
         setGroupId(id);
+        setSubId(sub);
         setOtherOpened(false);
-        ((window as any)._localStorage || window.localStorage).setItem(storageKey, id);
+        storage.setItem(storageKey, id);
+        if (sub === null) {
+            storage.removeItem(`${storageKey}.sub`);
+        } else {
+            storage.setItem(`${storageKey}.sub`, sub);
+        }
+    };
+
+    /** A click on the chosen room closes and opens it, a click on another one, or back from a function, chooses it */
+    const onGroupClick = (id: string): void => {
+        if (!query && id === groupId && subId === null) {
+            setGroupOpened(!groupOpened);
+        } else {
+            selectGroup(id, null);
+            setGroupOpened(true);
+        }
     };
 
     // with a search, the devices of all rooms are listed
     const shownRows = useMemo(
-        () =>
-            query
-                ? visibleRows
-                : groupId === null
-                  ? []
-                  : visibleRows.filter(row => inGroup(placesOf(row.device), groupId)),
-        [query, visibleRows, groupId, placesOf],
+        () => (query ? visibleRows : visibleRows.filter(row => isChosen(row.device))),
+        [query, visibleRows, isChosen],
     );
     const shownOther = useMemo(
-        () => (query ? otherRows : groupId === null ? [] : otherRows.filter(row => inGroup(placesOf(row), groupId))),
-        [query, otherRows, groupId, placesOf],
+        () => (query ? otherRows : otherRows.filter(row => isChosen(row))),
+        [query, otherRows, isChosen],
     );
     const hiddenDevices = useMemo(
-        () =>
-            rows.filter(
-                row =>
-                    !row.states.length &&
-                    row.hiddenExpert &&
-                    (query || (groupId !== null && inGroup(placesOf(row.device), groupId))),
-            ).length,
-        [rows, query, groupId, placesOf],
+        () => rows.filter(row => !row.states.length && row.hiddenExpert && (query || isChosen(row.device))).length,
+        [rows, query, isChosen],
     );
 
     // the values: the main state of every device in the list, and every state that is open
@@ -636,9 +747,8 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
     const toggleExpanded = (id: string): void =>
         setExpanded(old => (old.includes(id) ? old.filter(item => item !== id) : [...old, id]));
 
-    const groupName = (id: string): string =>
-        groups.find(group => group.id === id)?.name ||
-        (id === NO_GROUP ? I18n.t(view === 'rooms' ? 'ra_Without room' : 'ra_Without function') : id);
+    const enumName = (id: string): string =>
+        (groups.find(group => group.id === id) || subGroups.find(group => group.id === id))?.name || id;
 
     const onStateClick = (row: StateRow, isDouble?: boolean): void => {
         if (props.multiSelect) {
@@ -752,13 +862,10 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
         const checkedCount = ids.filter(id => selected.includes(id)).length;
         const main = row.states.find(state => state.id === device.mainStateId) || row.states[0];
         const deviceSelected = !!props.allowDevice && !props.multiSelect && selected[0] === main.id;
-        // in a list of rooms, the functions tell what it is; with a search, the rooms tell where it is
-        const places = (query ? device.rooms : view === 'rooms' ? device.functions : device.rooms)
-            .map(
-                id =>
-                    (catalog?.rooms.find(item => item.id === id) || catalog?.functions.find(item => item.id === id))
-                        ?.name || id,
-            )
+        // in a list of rooms, the functions tell what it is; with a search, the rooms tell where it is. The function
+        // that is chosen need not be told again
+        const places = (query ? device.rooms : subPlacesOf(device).filter(id => id !== subId))
+            .map(id => enumName(id))
             .join(', ');
 
         return (
@@ -814,8 +921,12 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                         </IconButton>
                     </Tooltip>
                 </Box>
-                {isExpanded ? row.states.map(state => renderState(state)) : null}
-                {isExpanded ? renderExpertHint(row.hiddenExpert) : null}
+                {isExpanded ? (
+                    <Box sx={styles.states(theme)}>
+                        {row.states.map(state => renderState(state))}
+                        {renderExpertHint(row.hiddenExpert)}
+                    </Box>
+                ) : null}
             </React.Fragment>
         );
     };
@@ -837,62 +948,99 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                     {I18n.t('ra_Other states')}
                     <Box sx={styles.count}>{shownOther.length}</Box>
                 </Box>
-                {opened
-                    ? shownOther.map(row =>
-                          renderState(row, query ? row.rooms.map(id => groupName(id)).join(', ') : undefined),
-                      )
-                    : null}
+                {opened ? (
+                    <Box sx={styles.states(theme)}>
+                        {shownOther.map(row =>
+                            renderState(row, query ? row.rooms.map(id => enumName(id)).join(', ') : undefined),
+                        )}
+                    </Box>
+                ) : null}
             </>
+        );
+    };
+
+    /** `second` - an entry of the second level: a function inside a room, or a room inside a function */
+    const renderGroupIcon = (group: Group | null, second: boolean): JSX.Element => {
+        const style = second ? styles.subIcon : styles.groupIcon;
+        if (!group) {
+            return <Box sx={style} />;
+        }
+        if ((view === 'rooms') !== second) {
+            return (
+                <IconRoom
+                    id={group.id}
+                    name={group.name}
+                    icon={group.icon}
+                    size={style.width}
+                    style={{ flexShrink: 0 }}
+                />
+            );
+        }
+        return group.icon ? (
+            <Icon
+                src={group.icon}
+                style={style}
+            />
+        ) : (
+            <IconFunction sx={style} />
+        );
+    };
+
+    const renderSubGroups = (depth: number): JSX.Element => (
+        <Box sx={styles.subGroups(theme, depth)}>
+            {shownSubGroups.map(({ id, group, count }) => (
+                <Box
+                    key={id}
+                    sx={{
+                        ...styles.group(theme, !query && id === subId, true),
+                        fontStyle: group ? undefined : 'italic',
+                    }}
+                    style={{ paddingLeft: 10 + (group?.depth || 0) * 16 }}
+                    onClick={() => selectGroup(groupId!, id)}
+                    title={id || undefined}
+                >
+                    {renderGroupIcon(group, true)}
+                    <Box sx={{ ...styles.groupName, ...styles.subName }}>
+                        {group ? group.name : I18n.t(view === 'rooms' ? 'ra_Without function' : 'ra_Without room')}
+                    </Box>
+                    <Box sx={styles.count}>{count || ''}</Box>
+                </Box>
+            ))}
+        </Box>
+    );
+
+    const renderGroup = (group: Group | null): JSX.Element => {
+        const id = group ? group.id : NO_GROUP;
+        const depth = group?.depth || 0;
+        const opened = id === groupId && groupOpened && !!shownSubGroups.length;
+        const Arrow = opened ? IconExpanded : IconCollapsed;
+        return (
+            <React.Fragment key={id}>
+                <Box
+                    sx={{
+                        ...styles.group(theme, !query && id === groupId && subId === null),
+                        fontStyle: group ? undefined : 'italic',
+                    }}
+                    style={{ paddingLeft: 4 + depth * 16 }}
+                    onClick={() => onGroupClick(id)}
+                    title={id || undefined}
+                >
+                    {groupsWithSub.has(id) ? <Arrow sx={styles.groupArrow} /> : <Box sx={styles.groupArrow} />}
+                    {renderGroupIcon(group, false)}
+                    <Box sx={styles.groupName}>
+                        {group ? group.name : I18n.t(view === 'rooms' ? 'ra_Without room' : 'ra_Without function')}
+                    </Box>
+                    <Box sx={styles.count}>{counts.get(id) || ''}</Box>
+                </Box>
+                {opened ? renderSubGroups(depth) : null}
+            </React.Fragment>
         );
     };
 
     const renderGroups = (): JSX.Element => (
         <Box sx={styles.groups(theme)}>
-            {shownGroups.map(group => (
-                <Box
-                    key={group.id}
-                    sx={styles.group(theme, !query && group.id === groupId)}
-                    style={{ paddingLeft: 8 + group.depth * 16 }}
-                    onClick={() => {
-                        setSearch('');
-                        selectGroup(group.id);
-                    }}
-                    title={group.id}
-                >
-                    {view === 'rooms' ? (
-                        <IconRoom
-                            id={group.id}
-                            name={group.name}
-                            icon={group.icon}
-                            size={20}
-                            style={{ flexShrink: 0 }}
-                        />
-                    ) : group.icon ? (
-                        <Icon
-                            src={group.icon}
-                            style={styles.groupIcon}
-                        />
-                    ) : (
-                        <IconFunction sx={styles.groupIcon} />
-                    )}
-                    <Box sx={styles.groupName}>{group.name}</Box>
-                    <Box sx={styles.count}>{counts.get(group.id) || ''}</Box>
-                </Box>
-            ))}
-            {showNoGroup ? (
-                <Box
-                    sx={{ ...styles.group(theme, !query && groupId === NO_GROUP), fontStyle: 'italic' }}
-                    style={{ paddingLeft: 8 }}
-                    onClick={() => {
-                        setSearch('');
-                        selectGroup(NO_GROUP);
-                    }}
-                >
-                    <Box sx={styles.groupIcon} />
-                    <Box sx={styles.groupName}>{groupName(NO_GROUP)}</Box>
-                    <Box sx={styles.count}>{counts.get(NO_GROUP) || ''}</Box>
-                </Box>
-            ) : null}
+            {shownGroups.map(group => renderGroup(group))}
+            {showNoGroup ? renderGroup(null) : null}
         </Box>
     );
 
