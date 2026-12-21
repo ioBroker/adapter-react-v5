@@ -944,6 +944,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `DialogSelectID`: all states of the known device types have a translated name in the views "Rooms" and "Functions", e.g. of TVs, weather forecasts and air quality sensors
+
 ### 10.7.0 (2026-12-21)
 - (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" show the type of every device and the role of every state
 - (@GermanBluefox) `DialogSelectID`: the states of a device are divided into those its type requires and the optional ones

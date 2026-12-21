@@ -22,7 +22,7 @@ import {
     type CatalogDevice,
     type CatalogEnum,
     type DeviceCatalog,
-    Types,
+    type Types,
 } from '@iobroker/type-detector';
 
 import type { Connection } from '../Connection';
@@ -33,6 +33,7 @@ import { Icon } from './Icon';
 import { DeviceTypeIcon } from './DeviceType/DeviceTypeIcon';
 import { extendDeviceTypeTranslation } from './DeviceType/deviceTypeTranslations';
 import { STATES_NAME_ICONS } from './DeviceType/DeviceTypeOptions';
+import { stateLabel } from './DeviceType/stateLabel';
 import { IconExpertMode } from './AnimatedIcons/IconExpertMode';
 import { IconRoom } from '../icons/IconRoom';
 
@@ -46,51 +47,6 @@ const CACHE_TTL = 60_000;
 
 /** At most this many main states are subscribed for the values in the list */
 const MAX_SUBSCRIBED = 300;
-
-/** State names of type-detector with a translation `ra_state_<NAME>` */
-const STATE_LABELS = [
-    'SET',
-    'ACTUAL',
-    'ON',
-    'ON_SET',
-    'ON_ACTUAL',
-    'OPEN',
-    'CLOSE',
-    'STOP',
-    'DIRECTION',
-    'WORKING',
-    'UNREACH',
-    'LOWBAT',
-    'MAINTAIN',
-    'ERROR',
-    'BATTERY',
-    'HUMIDITY',
-    'TEMPERATURE',
-    'BRIGHTNESS',
-    'DIMMER',
-    'POWER',
-    'MODE',
-    'BOOST',
-    'PARTY',
-    'HUE',
-    'SATURATION',
-    'ELECTRIC_POWER',
-    'CURRENT',
-    'VOLTAGE',
-    'CONSUMPTION',
-    'FREQUENCY',
-    'MUTE',
-    'VOLUME',
-    'PRESS',
-    'PRESS_LONG',
-    'RSSI',
-    'TILT_SET',
-    'TILT_ACTUAL',
-    'CONNECTED',
-    'STATE',
-    'PAUSE',
-    'PRESSURE',
-];
 
 let cache: { objects: Record<string, ioBroker.Object>; lang: string; ts: number; catalog: DeviceCatalog } | null = null;
 
@@ -184,23 +140,6 @@ function getText(text: ioBroker.StringOrTranslated | undefined, lang: ioBroker.L
         return text[lang] || text.en || '';
     }
     return String(text);
-}
-
-/** `SET` is a setpoint only for a thermostat: a light is switched with it, a button pushed, a blind moved */
-function stateLabel(name: string, type?: Types): string {
-    if (name === 'SET' && type) {
-        if (type === Types.thermostat || type === Types.airCondition) {
-            return I18n.t('ra_state_SET');
-        }
-        if (type === Types.button) {
-            return I18n.t('ra_state_PUSH');
-        }
-        if (type === Types.light || type === Types.socket) {
-            return I18n.t('ra_state_ON');
-        }
-        return I18n.t('ra_state_CONTROL');
-    }
-    return STATE_LABELS.includes(name) ? I18n.t(`ra_state_${name}`) : name;
 }
 
 function getNeed(device: CatalogDevice, name: string): Need {
