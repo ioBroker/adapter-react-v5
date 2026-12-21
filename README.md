@@ -944,6 +944,11 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" show the type of every device and the role of every state
+- (@GermanBluefox) `DialogSelectID`: the states of a device are divided into those its type requires and the optional ones
+- (@GermanBluefox) `DialogSelectID`: the search in these views also finds device types and roles
+
 ### 10.6.0 (2026-12-21)
 - (@GermanBluefox) `DialogSelectID`: two levels in the views "Rooms" (room, then function) and "Functions" (function, then room)
 - (@GermanBluefox) `DialogSelectID`: the states of an opened device stand out from the devices: indented on a line, in a block of their own

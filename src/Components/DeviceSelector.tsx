@@ -31,6 +31,7 @@ import type { IobTheme } from '../types';
 import { Utils } from './Utils';
 import { Icon } from './Icon';
 import { DeviceTypeIcon } from './DeviceType/DeviceTypeIcon';
+import { extendDeviceTypeTranslation } from './DeviceType/deviceTypeTranslations';
 import { STATES_NAME_ICONS } from './DeviceType/DeviceTypeOptions';
 import { IconExpertMode } from './AnimatedIcons/IconExpertMode';
 import { IconRoom } from '../icons/IconRoom';
@@ -140,9 +141,23 @@ interface Group extends CatalogEnum {
     depth: number;
 }
 
+/**
+ * What a state means for the type of its device: without a `required` one, type-detector would not have found the
+ * device. `oneOf` - the type needs one of several, and the device has more than one of them
+ */
+type Need = 'required' | 'oneOf' | 'optional';
+
+const NEED_LABELS: Record<Need, string> = {
+    required: 'ra_Required',
+    oneOf: 'ra_At least one required',
+    optional: 'ra_Optional',
+};
+
 interface StateRow {
     /** The name type-detector gives the state, like `SET`, or '' for a state that is in no device */
     name: string;
+    /** Not known for a state that is in no device */
+    need?: Need;
     id: string;
     label: string;
     objName: string;
@@ -152,6 +167,10 @@ interface StateRow {
 
 interface DeviceRow {
     device: CatalogDevice;
+    /** The type in words, like "Dimmer" */
+    typeName: string;
+    /** With a search: found by the name or the type of the device, and not only by one of its states */
+    found: boolean;
     states: StateRow[];
     /** How many states are hidden, as they are for experts only */
     hiddenExpert: number;
@@ -182,6 +201,18 @@ function stateLabel(name: string, type?: Types): string {
         return I18n.t('ra_state_CONTROL');
     }
     return STATE_LABELS.includes(name) ? I18n.t(`ra_state_${name}`) : name;
+}
+
+function getNeed(device: CatalogDevice, name: string): Need {
+    const states = device.control.states.filter(state => state.id);
+    const state = states.find(item => item.name === name);
+    // `requiredOneOf` takes precedence over `required`
+    if (state?.requiredOneOf) {
+        return states.some(item => item.name !== name && item.requiredOneOf === state.requiredOneOf)
+            ? 'oneOf'
+            : 'required';
+    }
+    return state?.required ? 'required' : 'optional';
 }
 
 /** Parents before their children, which follow right after them */
@@ -332,7 +363,32 @@ const styles: Record<string, any> = {
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
     },
+    // the role has a column of its own, if there is place for it, and else it stands before the ID
+    role: {
+        display: { xs: 'none', md: 'block' },
+        width: 200,
+        flexShrink: 0,
+        fontSize: 12,
+        opacity: 0.75,
+        fontFamily: 'monospace',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+    roleShort: { display: { xs: 'inline', md: 'none' } },
+    need: (theme: IobTheme, need: Need) => ({
+        pl: 1.5,
+        pt: 0.75,
+        pb: 0.25,
+        fontSize: 11,
+        fontWeight: 500,
+        letterSpacing: '0.04em',
+        textTransform: 'uppercase',
+        color: need === 'optional' ? theme.palette.text.secondary : theme.palette.primary.main,
+    }),
     value: { fontSize: 13, opacity: 0.85, whiteSpace: 'nowrap', maxWidth: 160, overflow: 'hidden', textAlign: 'right' },
+    // so the roles before the values stand below each other
+    stateValue: { minWidth: { xs: 0, md: 110 } },
     stateIcon: { width: 18, height: 18, flexShrink: 0, opacity: 0.8 },
     deviceIcon: { width: 24, height: 24, flexShrink: 0 },
     expert: (theme: IobTheme) => ({
@@ -413,6 +469,7 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
         (async (): Promise<void> => {
             const allObjects = (await socket.getObjects(!objectsRead.has(socket), true)) || {};
             objectsRead.add(socket);
+            extendDeviceTypeTranslation();
             setObjects(allObjects);
             if (cache?.objects === allObjects && cache.lang === lang && Date.now() - cache.ts < CACHE_TTL) {
                 setCatalog(cache.catalog);
@@ -485,8 +542,9 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
             if (deviceTypes?.length && !deviceTypes.includes(device.type)) {
                 continue;
             }
-            const nameMatches = !query || device.name.toLowerCase().includes(query);
-            const row: DeviceRow = { device, states: [], hiddenExpert: 0 };
+            const typeName = I18n.t(`type-${device.type}`);
+            const found = !query || device.name.toLowerCase().includes(query) || typeName.toLowerCase().includes(query);
+            const row: DeviceRow = { device, typeName, found, states: [], hiddenExpert: 0 };
             for (const [name, id] of Object.entries(device.states)) {
                 const obj = objects[id] as ioBroker.StateObject | undefined;
                 if (obj?.type !== 'state') {
@@ -501,10 +559,11 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                 const label = stateLabel(name, device.type);
                 const objName = getText(obj.common?.name, lang);
                 if (
-                    !nameMatches &&
+                    !found &&
                     !label.toLowerCase().includes(query) &&
                     !objName.toLowerCase().includes(query) &&
-                    !id.toLowerCase().includes(query)
+                    !id.toLowerCase().includes(query) &&
+                    !obj.common?.role?.toLowerCase().includes(query)
                 ) {
                     continue;
                 }
@@ -514,7 +573,7 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                     row.hiddenExpert++;
                     continue;
                 }
-                row.states.push({ name, id, label, objName, expert, obj });
+                row.states.push({ name, need: getNeed(device, name), id, label, objName, expert, obj });
             }
             if (row.states.length || row.hiddenExpert) {
                 result.push(row);
@@ -543,7 +602,12 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                 continue;
             }
             const objName = getText(obj.common?.name, lang) || item.name;
-            if (query && !objName.toLowerCase().includes(query) && !item.id.toLowerCase().includes(query)) {
+            if (
+                query &&
+                !objName.toLowerCase().includes(query) &&
+                !item.id.toLowerCase().includes(query) &&
+                !obj.common?.role?.toLowerCase().includes(query)
+            ) {
                 continue;
             }
             result.push({
@@ -813,6 +877,7 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
     const renderState = (row: StateRow, places?: string): JSX.Element => {
         const isSelected = selected.includes(row.id);
         const StateIcon = (row.name && STATES_NAME_ICONS[row.name]) || null;
+        const role = row.obj.common?.role;
         return (
             <Box
                 key={row.id + row.name}
@@ -847,17 +912,49 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                             </Box>
                         ) : null}
                     </Box>
-                    <Box sx={styles.id}>{places ? `${places} · ${row.id}` : row.id}</Box>
+                    <Box sx={styles.id}>
+                        {role ? (
+                            <Box
+                                component="span"
+                                sx={styles.roleShort}
+                            >
+                                {`${role} · `}
+                            </Box>
+                        ) : null}
+                        {places ? `${places} · ${row.id}` : row.id}
+                    </Box>
                 </Box>
                 {row.expert ? <Box sx={styles.expert(theme)}>{I18n.t('ra_Expert')}</Box> : null}
-                <Box sx={styles.value}>{formatValue(row.obj, values[row.id], props.isFloatComma)}</Box>
+                <Box
+                    sx={styles.role}
+                    title={role}
+                >
+                    {role}
+                </Box>
+                <Box sx={{ ...styles.value, ...styles.stateValue }}>
+                    {formatValue(row.obj, values[row.id], props.isFloatComma)}
+                </Box>
             </Box>
         );
     };
 
+    /** What the type of the device needs comes first */
+    const renderStates = (states: StateRow[]): JSX.Element[] =>
+        (['required', 'oneOf', 'optional'] as const).map(need => {
+            const list = states.filter(state => state.need === need);
+            return list.length ? (
+                <React.Fragment key={need}>
+                    <Box sx={styles.need(theme, need)}>{I18n.t(NEED_LABELS[need])}</Box>
+                    {list.map(state => renderState(state))}
+                </React.Fragment>
+            ) : (
+                <React.Fragment key={need} />
+            );
+        });
+
     const renderDevice = (row: DeviceRow): JSX.Element => {
         const { device } = row;
-        const isExpanded = expanded.includes(device.id) || (!!query && !device.name.toLowerCase().includes(query));
+        const isExpanded = expanded.includes(device.id) || !row.found;
         const ids = row.states.map(state => state.id);
         const checkedCount = ids.filter(id => selected.includes(id)).length;
         const main = row.states.find(state => state.id === device.mainStateId) || row.states[0];
@@ -906,7 +1003,7 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                     />
                     <Box sx={styles.names}>
                         <Box sx={{ ...styles.name, fontWeight: 500 }}>{device.name}</Box>
-                        {places ? <Box sx={styles.secondary}>{places}</Box> : null}
+                        <Box sx={styles.secondary}>{places ? `${row.typeName} · ${places}` : row.typeName}</Box>
                     </Box>
                     <Box sx={styles.value}>{formatValue(main.obj, values[main.id], props.isFloatComma)}</Box>
                     <Tooltip title={I18n.t('ra_Show in object tree')}>
@@ -923,7 +1020,7 @@ export function DeviceSelector(props: DeviceSelectorProps): JSX.Element {
                 </Box>
                 {isExpanded ? (
                     <Box sx={styles.states(theme)}>
-                        {row.states.map(state => renderState(state))}
+                        {renderStates(row.states)}
                         {renderExpertHint(row.hiddenExpert)}
                     </Box>
                 ) : null}
