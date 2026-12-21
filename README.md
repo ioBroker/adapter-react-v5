@@ -441,7 +441,9 @@ class MyComponent extends Component<MyComponentProps, { showSelectId: boolean; s
 }
 ```
 
-Besides the tree of objects, the dialog shows the devices that `@iobroker/type-detector` finds, by room or by function.
+Besides the tree of objects, the dialog shows the devices that `@iobroker/type-detector` finds, in two levels: room and
+then function ("Rooms"), or function and then room ("Functions"). A click on a room shows all its devices and opens the
+list of its functions, a click on a function only the devices in both.
 It opens in "Rooms" if there are rooms, and remembers the view the user chose per `dialogName`. What comes back are
 state IDs, as from the tree, so nothing has to change in a caller. The filters of the caller (`filterFunc`,
 `customFilter`, `filters.role`, `root`) apply to the states there too. States with `common.expert` are hidden without
@@ -942,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `DialogSelectID`: two levels in the views "Rooms" (room, then function) and "Functions" (function, then room)
+- (@GermanBluefox) `DialogSelectID`: the states of an opened device stand out from the devices: indented on a line, in a block of their own
+
 ### 10.5.1 (2026-12-20)
 - (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" said there were no rooms or functions when the dialog opened in them before the object tree was ever shown (in vis-2 and admin)
 - (@GermanBluefox) `DialogSelectID`: switching between "Rooms" and "Functions" showed no devices until a group was clicked
