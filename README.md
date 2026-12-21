@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.7.0",
+        "@iobroker/gui-components": "^10.8.0",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.0 (2026-12-21)
 - (@GermanBluefox) `DialogSelectID`: all states of the known device types have a translated name in the views "Rooms" and "Functions", e.g. of TVs, weather forecasts and air quality sensors
 
 ### 10.7.0 (2026-12-21)
