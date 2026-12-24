@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.0",
+        "@iobroker/gui-components": "^10.8.1",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.1 (2026-12-24)
 - (@GermanBluefox) `ObjectBrowser`: the buttons to expand show the open folder again and the buttons to collapse the closed one
 
 ### 10.8.0 (2026-12-21)
