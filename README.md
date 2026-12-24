@@ -944,6 +944,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `ObjectBrowser`: the buttons to expand show the open folder again and the buttons to collapse the closed one
+
 ### 10.8.0 (2026-12-21)
 - (@GermanBluefox) `DialogSelectID`: all states of the known device types have a translated name in the views "Rooms" and "Functions", e.g. of TVs, weather forecasts and air quality sensors
 
