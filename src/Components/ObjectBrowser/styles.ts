@@ -760,6 +760,8 @@ export const styles: Record<string, any> = {
         top: 2,
         bottom: 2,
         zIndex: 1,
+        touchAction: 'none',
+        '@media (any-pointer: coarse)': { width: 18 },
     },
     resizeHandleRight: {
         right: 3,

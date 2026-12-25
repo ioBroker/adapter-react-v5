@@ -250,6 +250,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
     private resizerNextMin: number = 0;
     private resizerOldWidthNext: number = 0;
     private resizerPosition: number = 0;
+    private resizerPointerId: number | null = null;
     private resizerActiveDiv: HTMLDivElement | null = null;
     private resizerNextDiv: HTMLDivElement | null = null;
     /**
@@ -972,6 +973,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         window.removeEventListener('contextmenu', this.onContextMenu, true);
         window.removeEventListener('keydown', this.onKeyPress, true);
         window.removeEventListener('keyup', this.onKeyPress, true);
+        this.clearResizer();
 
         this.resizeObserver?.disconnect();
         this.resizeObserver = null;
@@ -2598,9 +2600,12 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             const statesWidthOf = (name: string): number =>
                 widthOf(name) || (this.screenWidths.xl.widths as Record<string, number>)[name] || 0;
 
+            const nameSelected = columns.includes('name');
             this.columnsVisibility = {
-                id: columnsWidths.id || this.screenWidths[width].idWidth,
-                name: columns.includes('name') ? widthOf('name') : 0,
+                id:
+                    columnsWidths.id ||
+                    (width === 'sm' && nameSelected && !this.customWidth ? 240 : this.screenWidths[width].idWidth),
+                name: nameSelected ? widthOf('name') : 0,
                 type: shown('type', false) ? widthOf('type') : 0,
                 role: shown('role', false) ? widthOf('role') : 0,
                 room: shown('room', false) ? widthOf('room') : 0,
@@ -2916,8 +2921,8 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         this.tableRef.current?.style.setProperty(colVar(name), `${width}px`);
     }
 
-    resizerMouseMove = (e: MouseEvent): void => {
-        if (this.resizerActiveDiv) {
+    resizerPointerMove = (e: PointerEvent): void => {
+        if (this.resizerActiveDiv && e.pointerId === this.resizerPointerId) {
             let width: number;
             let widthNext: number;
             if (this.resizeLeft) {
@@ -2931,8 +2936,8 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             if (
                 this.resizerActiveName &&
                 this.resizerNextName &&
-                (!this.resizerMin || width > this.resizerMin) &&
-                (!this.resizerNextMin || widthNext > this.resizerNextMin)
+                (!this.resizerMin || width >= this.resizerMin) &&
+                (!this.resizerNextMin || widthNext >= this.resizerNextMin)
             ) {
                 this.resizerCurrentWidths[this.resizerActiveName] = width;
                 this.resizerCurrentWidths[this.resizerNextName] = widthNext;
@@ -2947,36 +2952,55 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         }
     };
 
-    resizerMouseUp = (): void => {
-        // Remember the new widths for the other width classes as well: the drag only changed two CSS
-        // variables, the width class of the container may change at any time afterwards.
-        this.storedColumnWidths = { ...this.resizerCurrentWidths };
-        this.applyStoredWidths();
-        this.localStorage.setItem(`${this.props.dialogName || 'App'}.table`, JSON.stringify(this.resizerCurrentWidths));
+    private clearResizer(): void {
+        window.removeEventListener('pointermove', this.resizerPointerMove);
+        window.removeEventListener('pointerup', this.resizerPointerEnd);
+        window.removeEventListener('pointercancel', this.resizerPointerEnd);
+        this.resizerPointerId = null;
         this.resizerActiveName = null;
         this.resizerNextName = null;
         this.resizerActiveDiv = null;
         this.resizerNextDiv = null;
-        window.removeEventListener('mousemove', this.resizerMouseMove);
-        window.removeEventListener('mouseup', this.resizerMouseUp);
+    }
+
+    resizerPointerEnd = (e: PointerEvent): void => {
+        if (e.pointerId !== this.resizerPointerId) {
+            return;
+        }
+        try {
+            // Remember the new widths for the other width classes as well.
+            this.storedColumnWidths = { ...this.resizerCurrentWidths };
+            this.applyStoredWidths();
+            this.localStorage.setItem(`${this.props.dialogName || 'App'}.table`, JSON.stringify(this.resizerCurrentWidths));
+        } finally {
+            this.clearResizer();
+        }
     };
 
-    resizerMouseDown = (e: React.MouseEvent<HTMLDivElement>): void => {
+    resizerPointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
+        if (!e.isPrimary || e.button !== 0 || this.resizerPointerId !== null) {
+            return;
+        }
+        const activeDiv = e.currentTarget.parentElement as HTMLDivElement | null;
+        if (!activeDiv?.dataset.name) {
+            return;
+        }
         this.resizerCurrentWidths ||= {};
-        this.resizerActiveDiv = (e.target as HTMLDivElement).parentNode as HTMLDivElement;
-        this.resizerActiveName = this.resizerActiveDiv.dataset.name || null;
+        this.resizerActiveDiv = activeDiv;
+        this.resizerActiveName = activeDiv.dataset.name;
         if (this.resizerActiveName) {
             let i = 0;
-            if ((e.target as HTMLDivElement).dataset.left === 'true') {
+            if (e.currentTarget.dataset.left === 'true') {
                 this.resizeLeft = true;
                 this.resizerNextDiv = this.resizerActiveDiv.previousElementSibling as HTMLDivElement;
-                let handle: HTMLDivElement | null = this.resizerNextDiv.querySelector('.iob-ob-resize-handler');
+                let handle: HTMLDivElement | null =
+                    this.resizerNextDiv?.querySelector('.iob-ob-resize-handler') || null;
                 while (this.resizerNextDiv && !handle && i < 10) {
                     this.resizerNextDiv = this.resizerNextDiv.previousElementSibling as HTMLDivElement;
-                    handle = this.resizerNextDiv.querySelector('.iob-ob-resize-handler');
+                    handle = this.resizerNextDiv?.querySelector('.iob-ob-resize-handler') || null;
                     i++;
                 }
-                if (handle?.dataset.left !== 'true') {
+                if (this.resizerNextDiv && handle?.dataset.left !== 'true') {
                     this.resizerNextDiv = this.resizerNextDiv.nextElementSibling as HTMLDivElement;
                 }
             } else {
@@ -2989,11 +3013,14 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             }
             if (!this.resizerNextDiv) {
                 // The column is the last one of the row, there is no neighbour to take the place from
-                this.resizerActiveDiv = null;
-                this.resizerActiveName = null;
+                this.clearResizer();
                 return;
             }
             this.resizerNextName = this.resizerNextDiv.dataset.name || null;
+            if (!this.resizerNextName) {
+                this.clearResizer();
+                return;
+            }
 
             this.resizerMin = parseInt(this.resizerActiveDiv.dataset.min as string, 10) || 0;
             this.resizerNextMin = parseInt(this.resizerNextDiv.dataset.min as string, 10) || 0;
@@ -3008,8 +3035,10 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                 this.resizerOldWidthNext = this.resizerCurrentWidths[this.resizerNextName];
             }
 
-            window.addEventListener('mousemove', this.resizerMouseMove);
-            window.addEventListener('mouseup', this.resizerMouseUp);
+            this.resizerPointerId = e.pointerId;
+            window.addEventListener('pointermove', this.resizerPointerMove);
+            window.addEventListener('pointerup', this.resizerPointerEnd);
+            window.addEventListener('pointercancel', this.resizerPointerEnd);
         }
     };
 
