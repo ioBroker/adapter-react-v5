@@ -34,6 +34,7 @@ import {
     MdControlCamera as TypeIconController,
     MdAir as TypeIconAirQuality,
     MdElectricMeter as TypeIconElectricity,
+    MdSensorOccupied as TypeIconPresence,
     MdTune as TypeIconModeSelect,
 } from 'react-icons/md';
 import { WiCloudy as TypeIconWeather } from 'react-icons/wi';
@@ -120,6 +121,7 @@ const TYPE_ICONS: Record<TypesExtended, React.FC<IconPropsSVG>> = {
     [Types.motion]: TypeIconMotion,
     [Types.ct]: TypeIconCT,
     [Types.percentage]: TypeIconSlider,
+    [Types.presence]: TypeIconPresence,
     [Types.pressure]: TypeIconPressure,
     [Types.pump]: TypeIconPump,
     [Types.rgb]: TypeIconRGB,

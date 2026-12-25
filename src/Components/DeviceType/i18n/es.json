@@ -36,6 +36,7 @@
     "type-modeSelect": "Selección de modo",
     "type-motion": "movimiento",
     "type-percentage": "Porcentaje",
+    "type-presence": "Sensor de presencia",
     "type-pressure": "Presión",
     "type-pump": "Bomba",
     "type-rgb": "Luz R,G,B - valores separados",

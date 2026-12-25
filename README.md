@@ -944,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `DeviceTypeIcon`, `DeviceTypeSelector`: icon and name for the new device type `presence` (presence sensor) of the type-detector
+- (@GermanBluefox) `DialogSelectID`: the new states of cameras, media players and TVs of the type-detector 6.4 have a translated name
+
 ### 10.8.1 (2026-12-24)
 - (@GermanBluefox) `ObjectBrowser`: the buttons to expand show the open folder again and the buttons to collapse the closed one
 

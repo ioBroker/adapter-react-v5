@@ -36,6 +36,7 @@
     "type-modeSelect": "Modusauswahl",
     "type-motion": "Bewegungssensor",
     "type-percentage": "Prozentsatz",
+    "type-presence": "Präsenzsensor",
     "type-pressure": "Druck",
     "type-pump": "Pumpe",
     "type-rgb": "R,G,B-Licht - Einzelwerte",

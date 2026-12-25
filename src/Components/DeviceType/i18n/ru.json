@@ -36,6 +36,7 @@
     "type-modeSelect": "Выбор режима",
     "type-motion": "Датчик движения",
     "type-percentage": "Проценты",
+    "type-presence": "Датчик присутствия",
     "type-pressure": "Давление",
     "type-pump": "Насос",
     "type-rgb": "R,G,B свет - отдельные значения",
