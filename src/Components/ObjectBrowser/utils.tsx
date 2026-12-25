@@ -710,6 +710,30 @@ export function getSelectIdIconFromObjects(
     return src || null;
 }
 
+/**
+ * Adds to `filtered` the states that `common.statusStates` of its objects refer to: they show the connection and the
+ * errors of a device. Needed when only some object types are loaded (`types`), so that a device still shows its
+ * status. Such a state is not of the selected types, so `applyFilter` hides it in the tree.
+ */
+export function addStatusStates(all: Record<string, ioBroker.Object>, filtered: Record<string, ioBroker.Object>): void {
+    for (const id of Object.keys(filtered)) {
+        const statusStates = (filtered[id].common as ioBroker.DeviceCommon | undefined)?.statusStates;
+        if (!statusStates) {
+            continue;
+        }
+        for (const stateId of Object.values(statusStates)) {
+            if (typeof stateId !== 'string' || !stateId) {
+                continue;
+            }
+            // a short ID is relative to the device, as in `renderLeaf`
+            const fullId = stateId.split('.').length < 3 ? `${id}.${stateId}` : stateId;
+            if (!filtered[fullId] && all[fullId]?.type === 'state') {
+                filtered[fullId] = all[fullId];
+            }
+        }
+    }
+}
+
 export function applyFilter(
     item: TreeItem,
     filters: ObjectBrowserFilter,

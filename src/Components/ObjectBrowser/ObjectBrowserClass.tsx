@@ -23,6 +23,7 @@ import {
     ROW_HEIGHT,
     TREND_DURATION,
     ACK_DURATION,
+    addStatusStates,
     applyFilter,
     buildTree,
     findNode,
@@ -397,8 +398,11 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         filter.expertMode =
             props.expertMode !== undefined
                 ? props.expertMode
-                : (((window as any)._sessionStorage as Storage) || window.sessionStorage).getItem('App.expertMode') ===
-                  'true';
+                : props.defaultExpertMode !== undefined
+                  ? props.defaultExpertMode
+                  : (((window as any)._sessionStorage as Storage) || window.sessionStorage).getItem(
+                        'App.expertMode',
+                    ) === 'true';
         this.tableRef = createRef();
 
         this.visibleCols = props.columns || this.screenWidths[props.width || 'lg'].fields;
@@ -738,6 +742,10 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                         this.objects[id] = objects[id];
                     }
                 });
+                // the connection and error icons of a device need its status states, also when no states are shown
+                if (!propsTypes.includes('state')) {
+                    addStatusStates(objects, this.objects);
+                }
             } else {
                 this.objects = objects;
             }

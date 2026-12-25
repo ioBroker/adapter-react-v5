@@ -347,8 +347,9 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                             onClick={() => that.onExpandAll()}
                             size="large"
                         >
+                            {/* the open folder: what the button does */}
                             <IconFolder
-                                open={false}
+                                open
                                 fontSize={20}
                             />
                         </IconButton>
@@ -364,7 +365,7 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                         size="large"
                     >
                         <IconFolder
-                            open
+                            open={false}
                             fontSize={20}
                         />
                     </IconButton>
@@ -393,7 +394,7 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                                 })}
                             >
                                 <IconFolder
-                                    open={false}
+                                    open
                                     fontSize={20}
                                 />
                             </Badge>
@@ -424,7 +425,7 @@ export function getToolbar(that: ObjectBrowserClass): JSX.Element {
                                 color="secondary"
                             >
                                 <IconFolder
-                                    open
+                                    open={false}
                                     fontSize={20}
                                 />
                             </Badge>

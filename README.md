@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.4.18",
+        "@iobroker/gui-components": "^10.8.1",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -439,6 +439,34 @@ class MyComponent extends Component<MyComponentProps, { showSelectId: boolean; s
         return this.renderSelectIdDialog();
     }
 }
+```
+
+Besides the tree of objects, the dialog shows the devices that `@iobroker/type-detector` finds, in two levels: room and
+then function ("Rooms"), or function and then room ("Functions"). A click on a room shows all its devices and opens the
+list of its functions, a click on a function only the devices in both.
+It opens in "Rooms" if there are rooms, and remembers the view the user chose per `dialogName`. What comes back are
+state IDs, as from the tree, so nothing has to change in a caller. The filters of the caller (`filterFunc`,
+`customFilter`, `filters.role`, `root`) apply to the states there too. States with `common.expert` are hidden without
+expert mode, and a hint tells how many.
+
+| Property      | Description                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `defaultView` | `'objects'`, `'rooms'` or `'functions'`: the view to open with, as long as the user chose none      |
+| `deviceTypes` | Only these kinds of devices in the views by room and by function, e.g. `['blind', 'dimmer']`        |
+| `allowDevice` | A click on a device chooses it as a whole: `onOk` gets its main state and the device as third value |
+
+```tsx
+<DialogSelectID
+    socket={socket}
+    theme={theme}
+    dialogName="myWidget"
+    deviceTypes={[Types.blind]}
+    allowDevice
+    onOk={(id, name, device) => {
+        // device: { id, type, name, mainStateId, rooms, functions, states: { SET: '...', ACTUAL: '...' }, expert }
+    }}
+    onClose={() => setShowDialog(false)}
+/>
 ```
 
 #### DialogSelectDiskPath
@@ -918,6 +946,36 @@ You can find the migration instructions:
 -->
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) `DeviceTypeIcon`, `DeviceTypeSelector`: icon and name for the new device type `presence` (presence sensor) of the type-detector
+- (@GermanBluefox) `DialogSelectID`: the new states of cameras, media players and TVs of the type-detector 6.4 have a translated name
+
+### 10.8.1 (2026-12-24)
+- (@GermanBluefox) `ObjectBrowser`: the buttons to expand show the open folder again and the buttons to collapse the closed one
+
+### 10.8.0 (2026-12-21)
+- (@GermanBluefox) `DialogSelectID`: all states of the known device types have a translated name in the views "Rooms" and "Functions", e.g. of TVs, weather forecasts and air quality sensors
+
+### 10.7.0 (2026-12-21)
+- (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" show the type of every device and the role of every state
+- (@GermanBluefox) `DialogSelectID`: the states of a device are divided into those its type requires and the optional ones
+- (@GermanBluefox) `DialogSelectID`: the search in these views also finds device types and roles
+
+### 10.6.0 (2026-12-21)
+- (@GermanBluefox) `DialogSelectID`: two levels in the views "Rooms" (room, then function) and "Functions" (function, then room)
+- (@GermanBluefox) `DialogSelectID`: the states of an opened device stand out from the devices: indented on a line, in a block of their own
+
+### 10.5.1 (2026-12-20)
+- (@GermanBluefox) `DialogSelectID`: the views "Rooms" and "Functions" said there were no rooms or functions when the dialog opened in them before the object tree was ever shown (in vis-2 and admin)
+- (@GermanBluefox) `DialogSelectID`: switching between "Rooms" and "Functions" showed no devices until a group was clicked
+
+### 10.5.0 (2026-12-19)
+- (@GermanBluefox) `DialogSelectID`: new views "Rooms" and "Functions" with the devices of type-detector
+- (@GermanBluefox) `DeviceTypeIcon`: icon and name for the device type `modeSelect`
+
+### 10.4.20 (2026-12-19)
+- (@GermanBluefox) `ObjectBrowser`/`DialogSelectID`: with `types` without `state` (e.g. to select a device), a device shows its connection and error icons again; the states of its `statusStates` were not loaded
+
+### 10.4.19 (2026-12-19)
+- (@GermanBluefox) `Home` (device type icon): the icon is drawn with the current text color; before it had no stroke and was invisible
 
 ### 10.4.18 (2026-12-19)
 - (@GermanBluefox) `ObjectBrowser`: the button for the usages in the toolbar is drawn as big as the other icons there, not bigger

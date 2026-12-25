@@ -356,6 +356,8 @@ export interface ObjectBrowserProps {
     socket: Connection;
     showExpertButton?: boolean;
     expertMode?: boolean;
+    /** The expert mode to start with, if `expertMode` does not force one: the user can still switch it */
+    defaultExpertMode?: boolean;
     imagePrefix?: string;
     themeName: ThemeName;
     themeType: ThemeType;
