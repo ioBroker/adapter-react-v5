@@ -632,7 +632,7 @@ export function renderHeader(that: ObjectBrowserClass): JSX.Element {
         <div style={Utils.getStyle(that.props.theme, styles.headerRow)}>
             <div
                 style={{ ...styles.headerCell, width: colWidth('id'), flexGrow: colGrow('id'), position: 'relative' }}
-                data-min={that.width === 'sm' ? 120 : 240}
+                data-min={that.getMinColumnWidth('id')}
                 data-name="id"
             >
                 {getFilterInput(that, 'id')}

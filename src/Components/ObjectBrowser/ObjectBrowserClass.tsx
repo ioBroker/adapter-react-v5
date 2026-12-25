@@ -2890,6 +2890,11 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         }
     }
 
+    /** Use the same minimum for the resize handles and the flexible CSS columns. */
+    getMinColumnWidth(name: string): number {
+        return name === 'id' && this.width === 'sm' ? 120 : MIN_COLUMN_WIDTHS[name] || 100;
+    }
+
     /**
      * All column widths as CSS variables of the table container. The header and every row read the
      * widths from here (see `colWidth`), so they can never get out of sync, and the resizer can
@@ -2905,7 +2910,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                 // circular - the column grows instead and keeps its minimal width if the place is
                 // not sufficient (then the table scrolls horizontally).
                 // `100%` (mobile view) must not reserve any place, `calc(100% - 500px)` keeps a minimum
-                variables[colVar(name)] = width === '100%' ? '0px' : `${MIN_COLUMN_WIDTHS[name] || 100}px`;
+                variables[colVar(name)] = width === '100%' ? '0px' : `${this.getMinColumnWidth(name)}px`;
                 variables[growVar(name)] = '1';
             } else {
                 variables[colVar(name)] = `${width || 0}px`;
@@ -2919,6 +2924,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
     setColumnWidth(name: string, width: number): void {
         (this.columnsVisibility as Record<string, number | string>)[name] = width;
         this.tableRef.current?.style.setProperty(colVar(name), `${width}px`);
+        this.tableRef.current?.style.setProperty(growVar(name), '0');
     }
 
     resizerPointerMove = (e: PointerEvent): void => {
@@ -2971,7 +2977,10 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             // Remember the new widths for the other width classes as well.
             this.storedColumnWidths = { ...this.resizerCurrentWidths };
             this.applyStoredWidths();
-            this.localStorage.setItem(`${this.props.dialogName || 'App'}.table`, JSON.stringify(this.resizerCurrentWidths));
+            this.localStorage.setItem(
+                `${this.props.dialogName || 'App'}.table`,
+                JSON.stringify(this.resizerCurrentWidths),
+            );
         } finally {
             this.clearResizer();
         }
