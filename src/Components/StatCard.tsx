@@ -1,6 +1,6 @@
 import React, { type JSX, type ReactNode } from 'react';
 
-import { alpha, Box, Card, Chip, Link, Typography } from '@mui/material';
+import { alpha, Box, Card, Chip, Link, Tooltip, Typography } from '@mui/material';
 
 interface StatCardProps {
     /** Small line above the value, e.g. "Adapters" */
@@ -15,7 +15,14 @@ interface StatCardProps {
     valueColor?: string;
     icon: JSX.Element;
     /** Marker next to the value, e.g. the number of available updates */
-    chip?: { label: string; color: 'warning' | 'primary' | 'success' | 'error' };
+    chip?: {
+        label: string;
+        color: 'warning' | 'primary' | 'success' | 'error';
+        /** Small icon in front of the label, e.g. an arrow that says "update" without words */
+        icon?: JSX.Element;
+        /** Longer text shown on hover, so that the label itself can stay short */
+        tooltip?: string;
+    };
     onClick?: () => void;
     /** Overrides the flex basis - by default the card grows from 220px */
     flex?: string;
@@ -53,23 +60,34 @@ export function StatCard(props: StatCardProps): JSX.Element {
                 >
                     {props.icon}
                 </Box>
-                <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography
                         variant="body2"
                         color="text.secondary"
                     >
                         {props.title}
                     </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {/*
+                     * The chip moves below the value when both do not fit in one line: a long label
+                     * such as "js-controller 8.0.3 available" next to "Attention" was cut off by the
+                     * edge of the card. Only a label longer than the whole card is still shortened.
+                     */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1, rowGap: 0.5 }}>
                         <Typography sx={{ fontSize: 30, fontWeight: 700, color: props.valueColor, lineHeight: 1.2 }}>
                             {props.value}
                         </Typography>
                         {props.chip ? (
-                            <Chip
-                                size="small"
-                                color={props.chip.color}
-                                label={props.chip.label}
-                            />
+                            <Tooltip title={props.chip.tooltip || ''}>
+                                <Chip
+                                    size="small"
+                                    color={props.chip.color}
+                                    icon={props.chip.icon}
+                                    label={props.chip.label}
+                                    // without a tooltip the shortened label can still be read on hover
+                                    title={props.chip.tooltip ? undefined : props.chip.label}
+                                    sx={{ maxWidth: '100%' }}
+                                />
+                            </Tooltip>
                         ) : null}
                     </Box>
                 </Box>

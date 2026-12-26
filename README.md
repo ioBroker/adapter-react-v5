@@ -944,6 +944,9 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@GermanBluefox) `StatCard`: a long chip moves below the value instead of being cut off by the edge of the card; the chip can have an icon and a tooltip
+
 ### 10.8.1 (2026-12-24)
 - (@GermanBluefox) `ObjectBrowser`: the buttons to expand show the open folder again and the buttons to collapse the closed one
 

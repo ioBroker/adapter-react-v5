@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Box, Button, Grid, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import { Storage as IconStorage, Memory as IconMemory, Cloud as IconCloud } from '@mui/icons-material';
+import {
+    Storage as IconStorage,
+    Memory as IconMemory,
+    Cloud as IconCloud,
+    Upgrade as IconUpgrade,
+} from '@mui/icons-material';
 
 import {
     ColorPicker,
@@ -102,6 +107,21 @@ export default function ComponentsDemo(props: { theme: IobTheme; themeType: Them
                         color="#1e88e5"
                         icon={<IconStorage />}
                         chip={{ label: '3 updates', color: 'warning' }}
+                    />
+                    {/* chip with an icon and a tooltip; it moves below the value when the card is narrow */}
+                    <StatCard
+                        title="System status"
+                        value="Attention"
+                        valueColor="#fb8c00"
+                        hint="Memory availability problems (and 2 more)"
+                        color="#fb8c00"
+                        icon={<IconMemory />}
+                        chip={{
+                            label: 'js-controller 8.0.3',
+                            color: 'warning',
+                            icon: <IconUpgrade />,
+                            tooltip: 'js-controller 8.0.3 available',
+                        }}
                     />
                     <StatCard
                         title="Memory"
