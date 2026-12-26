@@ -165,7 +165,8 @@ export const SCREEN_WIDTHS: ScreenWidth = {
     // extra-small: 0px
     xs: { idWidth: '100%', fields: [], widths: {} },
     // small: 600px
-    sm: { idWidth: 300, fields: ['room', 'val'], widths: { room: 100, val: 200 } },
+    // Name is available when selected manually, but remains hidden in Auto mode.
+    sm: { idWidth: 300, fields: ['room', 'val'], widths: { name: 160, room: 100, val: 200 } },
     // medium: 960px
     md: {
         idWidth: 300,

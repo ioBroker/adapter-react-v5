@@ -592,7 +592,7 @@ export function renderHandleRight(that: ObjectBrowserClass): JSX.Element {
             component="div"
             className="iob-ob-resize-handler"
             sx={{ ...styles.resizeHandle, ...styles.resizeHandleRight }}
-            onMouseDown={that.resizerMouseDown}
+            onPointerDown={that.resizerPointerDown}
             onDoubleClick={that.resizerReset}
             title={that.props.t('ra_Double click to reset table layout')}
         />
@@ -632,7 +632,7 @@ export function renderHeader(that: ObjectBrowserClass): JSX.Element {
         <div style={Utils.getStyle(that.props.theme, styles.headerRow)}>
             <div
                 style={{ ...styles.headerCell, width: colWidth('id'), flexGrow: colGrow('id'), position: 'relative' }}
-                data-min={240}
+                data-min={that.getMinColumnWidth('id')}
                 data-name="id"
             >
                 {getFilterInput(that, 'id')}
