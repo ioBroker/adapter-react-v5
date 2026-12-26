@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.1",
+        "@iobroker/gui-components": "^10.8.2",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.2 (2026-12-26)
 - (@GermanBluefox) `StatCard`: a long chip moves below the value instead of being cut off by the edge of the card; the chip can have an icon and a tooltip
 
 ### 10.8.1 (2026-12-24)
