@@ -69,8 +69,7 @@
     "react-colorful": "^5.8.1",
     "react-cropper": "^2.3.3",
     "react-dropzone": "^20.1.4",
-    "react-icons": "^5.7.0",
-    "react-inlinesvg": "^4.6.0"
+    "react-icons": "^5.7.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

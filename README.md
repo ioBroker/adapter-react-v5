@@ -944,6 +944,13 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) Security: SVG icons given as a data URL (`Icon`, `Image`, object browser) can no longer run scripts, load something from the internet or change the style of the page. Only plain drawings are written into the page, all others are shown by `<img>`
+- (@GermanBluefox) SVG icons given as a data URL show special characters and keep the style of their root element
+- (@GermanBluefox) `Image` shows all data URLs, not only SVG in base64
+- (@GermanBluefox) Removed the dependency `react-inlinesvg`
+
 ### 10.8.2 (2026-12-26)
 - (@GermanBluefox) `StatCard`: a long chip moves below the value instead of being cut off by the edge of the card; the chip can have an icon and a tooltip
 
