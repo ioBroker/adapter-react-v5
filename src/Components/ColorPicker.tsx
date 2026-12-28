@@ -673,6 +673,20 @@ export class ColorPicker extends Component<ColorPickerProps, ColorPickerState> {
     };
 
     /**
+     * Show the new color and report it.
+     *
+     * `onChange` is called in the same step and not in the callback of `setState`: there the parent gets the value one
+     * render later, so while a slider is dragged the old value of the parent and the new one of the state overwrite
+     * each other until React stops with "Maximum update depth exceeded".
+     *
+     * @param state The new state, with the text of the color.
+     */
+    private applyColor(state: Pick<ColorPickerState, 'textValue'> & Partial<ColorPickerState>): void {
+        this.setState(state as ColorPickerState);
+        this.props.onChange?.(state.textValue);
+    }
+
+    /**
      * The user moved a slider, clicked a swatch or used the eye dropper.
      *
      * @param rgba The new color.
@@ -680,7 +694,7 @@ export class ColorPicker extends Component<ColorPickerProps, ColorPickerState> {
     private handleColorChange = (rgba: RgbaColor): void => {
         const textValue = formatColor(rgba, this.state.format, this.props.noAlpha);
 
-        this.setState({ rgba, textValue }, () => this.props.onChange?.(textValue));
+        this.applyColor({ rgba, textValue });
     };
 
     /**
@@ -691,7 +705,7 @@ export class ColorPicker extends Component<ColorPickerProps, ColorPickerState> {
     private handleTextChange = (textValue: string): void => {
         const rgba = parseColor(textValue);
 
-        this.setState({ textValue, rgba: rgba || this.state.rgba }, () => this.props.onChange?.(textValue));
+        this.applyColor({ textValue, rgba: rgba || this.state.rgba });
     };
 
     /**
@@ -706,11 +720,11 @@ export class ColorPicker extends Component<ColorPickerProps, ColorPickerState> {
         }
         const textValue = formatColor(this.state.rgba, format, this.props.noAlpha);
 
-        this.setState({ format, textValue }, () => this.props.onChange?.(textValue));
+        this.applyColor({ format, textValue });
     };
 
     private handleClear = (): void => {
-        this.setState({ textValue: '', rgba: { ...DEFAULT_COLOR } }, () => this.props.onChange?.(''));
+        this.applyColor({ textValue: '', rgba: { ...DEFAULT_COLOR } });
     };
 
     private handleEyeDropper = (): void => {

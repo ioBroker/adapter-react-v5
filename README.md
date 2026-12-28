@@ -944,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `ColorPicker`: dragging the sliders no longer crashes the page if the parent gives the value back
+
 ### 10.8.3 (2026-12-28)
 
 - (@GermanBluefox) Security: SVG icons given as a data URL (`Icon`, `Image`, object browser) can no longer run scripts, load something from the internet or change the style of the page. Only plain drawings are written into the page, all others are shown by `<img>`
