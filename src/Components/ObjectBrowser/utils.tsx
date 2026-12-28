@@ -1,7 +1,6 @@
 import React, { Component, type JSX } from 'react';
 
 import { Box, FormControl, IconButton, Input, MenuItem, Select } from '@mui/material';
-import SVG from 'react-inlinesvg';
 
 import {
     Description as IconMeta,
@@ -17,6 +16,7 @@ import {
 } from '@mui/icons-material';
 import type { IobTheme, ThemeType, Width } from '../../types';
 import { Utils } from '../Utils';
+import { InlineSvg } from '../InlineSvg';
 import type {
     FormatValueOptions,
     InputSelectItem,
@@ -643,7 +643,7 @@ export function getSelectIdIconFromObjects(
             }
         } else if (aIcon.startsWith('data:image/svg')) {
             src = (
-                <SVG
+                <InlineSvg
                     className="iconOwn"
                     src={aIcon}
                     width={28}
@@ -693,7 +693,7 @@ export function getSelectIdIconFromObjects(
                 } else if (cIcon.startsWith('data:image/svg')) {
                     // if base 64 image
                     src = (
-                        <SVG
+                        <InlineSvg
                             className="iconOwn"
                             src={cIcon}
                             width={28}

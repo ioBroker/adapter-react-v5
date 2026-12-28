@@ -1,5 +1,4 @@
 import React, { type ReactEventHandler } from 'react';
-import SVG from 'react-inlinesvg';
 
 import { Box } from '@mui/material';
 
@@ -15,6 +14,7 @@ import {
 } from '@mui/icons-material';
 
 import { IconAlias } from '../icons/IconAlias';
+import { InlineSvg } from './InlineSvg';
 
 /**
  * Get icon by object type (state, channel, device, ...).
@@ -159,13 +159,15 @@ export const Icon = React.forwardRef<HTMLImageElement | HTMLSpanElement, IconPro
                 }
                 if (props.src.startsWith('data:image/svg')) {
                     return (
-                        <SVG
+                        <InlineSvg
                             title={props.title || undefined}
                             src={props.src}
                             className={props.className ? `iconOwn ${props.className}` : 'iconOwn'}
                             width={props.style?.width || 28}
                             height={props.style?.height || props.style?.width || 28}
                             style={props.style || undefined}
+                            alt={props.alt || undefined}
+                            onError={props.onError}
                         />
                     );
                 }
