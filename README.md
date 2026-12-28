@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.2",
+        "@iobroker/gui-components": "^10.8.3",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.3 (2026-12-28)
 
 - (@GermanBluefox) Security: SVG icons given as a data URL (`Icon`, `Image`, object browser) can no longer run scripts, load something from the internet or change the style of the page. Only plain drawings are written into the page, all others are shown by `<img>`
 - (@GermanBluefox) SVG icons given as a data URL show special characters and keep the style of their root element
