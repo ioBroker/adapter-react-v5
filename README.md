@@ -944,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `ObjectBrowser`: the filter by name shows everything below a found object too, like the filter by ID
+
 ### 10.8.4 (2026-12-28)
 
 - (@GermanBluefox) `ColorPicker`: dragging the sliders no longer crashes the page if the parent gives the value back

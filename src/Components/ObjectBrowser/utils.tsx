@@ -755,8 +755,12 @@ export function applyFilter(
     selectedTypes?: string[],
     usages?: Record<string, ObjectBrowserUsage> | null,
     _depth?: number,
+    /** The name of an object above fits to the filter by name */
+    _parentNameFits?: boolean,
 ): boolean {
     _depth ||= 0;
+    // everything below an object found by its name is found too, like with the filter by ID
+    let nameFits = !!_parentNameFits;
     let filteredOut = false;
     if (!context) {
         context = {};
@@ -893,25 +897,17 @@ export function applyFilter(
         if (!filteredOut && context.idRx) {
             filteredOut = !context.idRx.test(data.id);
         }
-        if (!filteredOut && context.name) {
-            if (common) {
-                if (data.fName === undefined) {
-                    data.fName = getName(common.name, lang) || '';
-                    data.fName = data.fName.toLowerCase();
-                }
-                filteredOut = !data.fName.includes(context.name);
-            } else {
-                filteredOut = true;
+        if (!nameFits && common && (context.name || context.nameRx)) {
+            // checked even if this object is filtered out, e.g. by its type: the states below it must be found
+            if (data.fName === undefined) {
+                data.fName = getName(common.name, lang) || '';
+                data.fName = data.fName.toLowerCase();
             }
+            nameFits = context.name ? data.fName.includes(context.name) : !!context.nameRx?.test(data.fName);
         }
-        if (!filteredOut && context.nameRx) {
-            if (common) {
-                if (data.fName === undefined) {
-                    data.fName = getName(common.name, lang) || '';
-                    data.fName = data.fName.toLowerCase();
-                }
-                filteredOut = !context.nameRx.test(data.fName);
-            }
+        if (!filteredOut && !nameFits) {
+            // a folder without an object has no name: a pattern does not filter it out
+            filteredOut = !!context.name || (!!context.nameRx && !!common);
         }
 
         if (!filteredOut && filters.role?.length && common && context.role?.length) {
@@ -967,6 +963,7 @@ export function applyFilter(
                 selectedTypes,
                 usages,
                 _depth + 1,
+                nameFits,
             );
             if (visible) {
                 data.hasVisibleChildren = true;
