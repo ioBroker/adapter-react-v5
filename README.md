@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.5",
+        "@iobroker/gui-components": "^10.8.6",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.6 (2026-12-29)
 
 - (@GermanBluefox) `DialogCron`: the lower end of the schedule wizard (validity) is no longer cut off in low windows
 
