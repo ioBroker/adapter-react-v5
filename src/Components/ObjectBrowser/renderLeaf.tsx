@@ -1243,7 +1243,7 @@ export function renderLeaf(
                           >
                               {typeImg}
                               &nbsp;
-                              {obj?.type}
+                              {typeof obj?.type === 'string' ? obj.type : null}
                           </div>
                       ),
                       type: 'filter_type',
@@ -1271,7 +1271,7 @@ export function renderLeaf(
                                       : undefined
                               }
                           >
-                              {common?.role}
+                              {typeof common?.role === 'string' ? common.role : null}
                           </div>
                       ),
                       type: 'filter_role',

@@ -947,6 +947,7 @@ You can find the migration instructions:
 ### **WORK IN PROGRESS**
 
 - (@GermanBluefox) `ObjectBrowser`: the filter by name shows everything below a found object too, like the filter by ID
+- (@GermanBluefox) `ObjectBrowser`: a broken object (e.g. without `common`) no longer crashes the page, and the import skips such objects
 
 ### 10.8.4 (2026-12-28)
 

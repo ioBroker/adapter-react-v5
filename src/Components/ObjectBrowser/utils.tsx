@@ -604,6 +604,24 @@ export function binarySearch(list: string[], find: string, _start?: number, _end
     return false;
 }
 
+/**
+ * Check if the data could be stored as an ioBroker object: without a type and `common` it only breaks other places
+ *
+ * @param id ID of the object
+ * @param obj data from the imported file
+ */
+export function isValidImportObject(id: string, obj: unknown): boolean {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+        return false;
+    }
+    // the views of the DB have no type
+    if (id.startsWith('_design/')) {
+        return true;
+    }
+    const { type, common } = obj as { type?: unknown; common?: unknown };
+    return typeof type === 'string' && !!type && !!common && typeof common === 'object' && !Array.isArray(common);
+}
+
 export function getName(name: ioBroker.StringOrTranslated, lang: ioBroker.Languages): string {
     if (typeof name === 'object') {
         if (!name) {
@@ -626,7 +644,7 @@ export function getSelectIdIconFromObjects(
     let src: string | JSX.Element = '';
     const _id_ = `system.adapter.${id}`;
     const aIcon = id && objects[_id_]?.common?.icon;
-    if (aIcon) {
+    if (aIcon && typeof aIcon === 'string') {
         // if not BASE64
         if (!aIcon.startsWith('data:image/')) {
             if (aIcon.includes('.')) {
@@ -658,7 +676,8 @@ export function getSelectIdIconFromObjects(
 
         if (common) {
             const cIcon = common.icon;
-            if (cIcon) {
+            // a broken object could have anything as icon
+            if (cIcon && typeof cIcon === 'string') {
                 if (!cIcon.startsWith('data:image/')) {
                     if (cIcon.includes('.')) {
                         let instance;
@@ -1151,7 +1170,8 @@ export function buildTree(
         const obj = objects[id];
         const parts = id.split('.');
 
-        if (obj.type && !info.types.includes(obj.type)) {
+        // a broken object could have anything as type, and the types are shown as text in the filter
+        if (typeof obj.type === 'string' && obj.type && !info.types.includes(obj.type)) {
             info.types.push(obj.type);
         }
 
@@ -1637,7 +1657,7 @@ export function formatValue(options: FormatValueOptions): {
         valText.v = `${valText.v.substring(0, 40)}...`;
     }
 
-    if (isCommon?.unit) {
+    if (isCommon?.unit && typeof isCommon.unit === 'string') {
         valText.u = isCommon.unit;
     }
 

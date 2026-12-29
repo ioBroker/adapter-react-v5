@@ -34,6 +34,7 @@ import {
     widthFromContainer,
     growVar,
     getSelectIdIconFromObjects,
+    isValidImportObject,
     setCustomValue,
 } from './utils';
 import { HistoryChart } from './HistoryChart';
@@ -1822,13 +1823,24 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
         }
     };
 
-    private async loadObjects(objs: Record<string, ioBrokerObjectForExport>): Promise<void> {
+    /**
+     * Import many objects
+     *
+     * @param objs objects to import
+     * @returns IDs of the broken objects, which were not imported
+     */
+    private async loadObjects(objs: Record<string, ioBrokerObjectForExport>): Promise<string[]> {
+        const invalidIds: string[] = [];
         if (objs) {
             for (const id in objs) {
                 if (!Object.prototype.hasOwnProperty.call(objs, id) || !objs[id]) {
                     continue;
                 }
                 const obj = objs[id];
+                if (!isValidImportObject(id, obj)) {
+                    invalidIds.push(id);
+                    continue;
+                }
                 let enums = null;
                 let val;
                 let ack;
@@ -1883,6 +1895,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                 }
             }
         }
+        return invalidIds;
     }
 
     _getSelectedIdsForExport(): string[] {
@@ -1976,8 +1989,13 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             // it could be a single object or many objects
             if (id === undefined && len) {
                 // many objects
-                await this.loadObjects(json as Record<string, ioBrokerObjectForExport>);
-                window.alert(this.props.t('ra_%s object(s) processed', len));
+                const invalidIds = await this.loadObjects(json as Record<string, ioBrokerObjectForExport>);
+                let message = this.props.t('ra_%s object(s) processed', len - invalidIds.length);
+                if (invalidIds.length) {
+                    const more = invalidIds.length > 10 ? `\n... (${invalidIds.length})` : '';
+                    message += `\n\n${this.props.t('ra_Invalid structure')}:\n${invalidIds.slice(0, 10).join('\n')}${more}`;
+                }
+                window.alert(message);
             } else {
                 // it is only one object in form
                 // {
@@ -1987,7 +2005,7 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                 //   "val": JSON.stringify(value)
                 //   "ack": true
                 // }
-                if (!id) {
+                if (!id || typeof id !== 'string' || !isValidImportObject(id, json)) {
                     return window.alert(this.props.t('ra_Invalid structure'));
                 }
                 try {
