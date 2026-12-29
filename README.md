@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.4",
+        "@iobroker/gui-components": "^10.8.5",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.5 (2026-12-29)
 
 - (@GermanBluefox) `ObjectBrowser`: the filter by name shows everything below a found object too, like the filter by ID
 - (@GermanBluefox) `ObjectBrowser`: a broken object (e.g. without `common`) no longer crashes the page, and the import skips such objects
