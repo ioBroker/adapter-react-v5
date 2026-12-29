@@ -18,6 +18,19 @@ const styles: Record<string, React.CSSProperties> = {
     dialogPaper: {
         height: 'calc(100% - 96px)',
     },
+    dialogContent: {
+        height: '100%',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+    },
+    // The editors take 100% of the height of their parent, so they need one that is only as high as the space
+    // below the row with the modes. Otherwise, their lower end is cut off and cannot be scrolled into view.
+    editor: {
+        flex: '1 1 auto',
+        minHeight: 0,
+        overflow: 'auto',
+    },
 };
 
 interface DialogCronProps {
@@ -92,7 +105,7 @@ export class DialogCron extends React.Component<DialogCronProps, DialogCronState
                 aria-labelledby="cron-dialog-title"
             >
                 <DialogTitle id="cron-dialog-title">{this.props.title || I18n.t('ra_Define schedule...')}</DialogTitle>
-                <DialogContent style={{ height: '100%', overflow: 'hidden' }}>
+                <DialogContent style={styles.dialogContent}>
                     {(this.props.simple && this.props.complex) || (!this.props.simple && !this.props.complex) ? (
                         <div>
                             {!this.props.simple && !this.props.complex && !this.props.noWizard && (
@@ -145,27 +158,29 @@ export class DialogCron extends React.Component<DialogCronProps, DialogCronState
                         </div>
                     ) : null}
 
-                    {this.state.mode === 'simple' && (
-                        <SimpleCron
-                            cronExpression={this.state.cron}
-                            onChange={cron => this.setState({ cron })}
-                            language={I18n.getLanguage()}
-                        />
-                    )}
-                    {this.state.mode === 'wizard' && (
-                        <Schedule
-                            theme={this.props.theme}
-                            schedule={this.state.cron}
-                            onChange={(cron: string) => this.setState({ cron })}
-                        />
-                    )}
-                    {this.state.mode === 'complex' && (
-                        <ComplexCron
-                            cronExpression={this.state.cron}
-                            onChange={cron => this.setState({ cron })}
-                            language={I18n.getLanguage()}
-                        />
-                    )}
+                    <div style={styles.editor}>
+                        {this.state.mode === 'simple' && (
+                            <SimpleCron
+                                cronExpression={this.state.cron}
+                                onChange={cron => this.setState({ cron })}
+                                language={I18n.getLanguage()}
+                            />
+                        )}
+                        {this.state.mode === 'wizard' && (
+                            <Schedule
+                                theme={this.props.theme}
+                                schedule={this.state.cron}
+                                onChange={(cron: string) => this.setState({ cron })}
+                            />
+                        )}
+                        {this.state.mode === 'complex' && (
+                            <ComplexCron
+                                cronExpression={this.state.cron}
+                                onChange={cron => this.setState({ cron })}
+                                language={I18n.getLanguage()}
+                            />
+                        )}
+                    </div>
                 </DialogContent>
                 <DialogActions>
                     <Button

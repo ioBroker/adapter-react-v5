@@ -944,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `DialogCron`: the lower end of the schedule wizard (validity) is no longer cut off in low windows
+
 ### 10.8.5 (2026-12-29)
 
 - (@GermanBluefox) `ObjectBrowser`: the filter by name shows everything below a found object too, like the filter by ID
