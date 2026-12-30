@@ -944,6 +944,11 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `ObjectBrowser`: the import accepts a list of objects too and takes the ID from `_id`, not the position in the list
+- (@GermanBluefox) `ObjectBrowser`: the import sets the values `false`, `0` and the empty string too
+
 ### 10.8.6 (2026-12-29)
 
 - (@GermanBluefox) `DialogCron`: the lower end of the schedule wizard (validity) is no longer cut off in low windows

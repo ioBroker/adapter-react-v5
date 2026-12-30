@@ -28,6 +28,7 @@ import type {
     AdapterColumn,
     ObjectBrowserFilter,
     TreeItemData,
+    ioBrokerObjectForExport,
 } from './types';
 
 /**
@@ -620,6 +621,29 @@ export function isValidImportObject(id: string, obj: unknown): boolean {
     }
     const { type, common } = obj as { type?: unknown; common?: unknown };
     return typeof type === 'string' && !!type && !!common && typeof common === 'object' && !Array.isArray(common);
+}
+
+/**
+ * Convert a list of objects to a map by the ID of the objects. Without it, the import would take the index in the list as ID
+ *
+ * @param list data from the imported file
+ * @returns objects by ID and the positions of the entries without an ID
+ */
+export function importListToObjects(list: unknown[]): {
+    objects: Record<string, ioBrokerObjectForExport>;
+    invalidIds: string[];
+} {
+    const objects: Record<string, ioBrokerObjectForExport> = {};
+    const invalidIds: string[] = [];
+    list.forEach((item, i) => {
+        const id = (item as ioBrokerObjectForExport | null)?._id;
+        if (id && typeof id === 'string') {
+            objects[id] = item as ioBrokerObjectForExport;
+        } else {
+            invalidIds.push(`[${i}]`);
+        }
+    });
+    return { objects, invalidIds };
 }
 
 export function getName(name: ioBroker.StringOrTranslated, lang: ioBroker.Languages): string {
