@@ -34,6 +34,7 @@ import {
     widthFromContainer,
     growVar,
     getSelectIdIconFromObjects,
+    importListToObjects,
     isValidImportObject,
     setCustomValue,
 } from './utils';
@@ -1851,7 +1852,8 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                     enums = null;
                 }
 
-                if (obj.val || obj.val === 0) {
+                // false, 0 and '' are values too
+                if (obj.val !== undefined) {
                     val = obj.val;
                     delete obj.val;
                 }
@@ -1862,31 +1864,31 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                 try {
                     await this.props.socket.setObject(id, obj);
                     if (enums) {
-                        await this._createAllEnums(enums, obj._id);
+                        await this._createAllEnums(enums, id);
                     }
                     if (obj.type === 'state') {
                         if (val !== undefined && val !== null) {
                             try {
-                                await this.props.socket.setState(obj._id, val, ack !== undefined ? ack : true);
+                                await this.props.socket.setState(id, val, ack !== undefined ? ack : true);
                             } catch (e) {
-                                window.alert(`Cannot set state "${obj._id} with ${val}": ${e}`);
+                                window.alert(`Cannot set state "${id} with ${val}": ${e}`);
                             }
                         } else {
                             try {
-                                const state = await this.props.socket.getState(obj._id);
+                                const state = await this.props.socket.getState(id);
                                 if (!state || state.val === null) {
                                     try {
                                         await this.props.socket.setState(
-                                            obj._id,
+                                            id,
                                             !obj.common || obj.common.def === undefined ? null : obj.common.def,
                                             true,
                                         );
                                     } catch (e) {
-                                        window.alert(`Cannot set state "${obj._id}": ${e}`);
+                                        window.alert(`Cannot set state "${id}": ${e}`);
                                     }
                                 }
                             } catch (e) {
-                                window.alert(`Cannot read state "${obj._id}": ${e}`);
+                                window.alert(`Cannot read state "${id}": ${e}`);
                             }
                         }
                     }
@@ -1988,8 +1990,11 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
             const id = json._id;
             // it could be a single object or many objects
             if (id === undefined && len) {
-                // many objects
-                const invalidIds = await this.loadObjects(json as Record<string, ioBrokerObjectForExport>);
+                // many objects: as { "id": { object } } or as a list of objects with "_id"
+                const { objects, invalidIds } = Array.isArray(json)
+                    ? importListToObjects(json)
+                    : { objects: json as Record<string, ioBrokerObjectForExport>, invalidIds: [] };
+                invalidIds.push(...(await this.loadObjects(objects)));
                 let message = this.props.t('ra_%s object(s) processed', len - invalidIds.length);
                 if (invalidIds.length) {
                     const more = invalidIds.length > 10 ? `\n... (${invalidIds.length})` : '';
@@ -2016,7 +2021,8 @@ export class ObjectBrowserClass extends Component<ObjectBrowserProps, ObjectBrow
                         enums = json.common.enums;
                         delete json.common.enums;
                     }
-                    if (json.val) {
+                    // false, 0 and '' are values too
+                    if (json.val !== undefined) {
                         val = json.val;
                         delete json.val;
                     }
