@@ -1570,7 +1570,8 @@ export function formatValue(options: FormatValueOptions): {
 
     const type = typeof v;
 
-    if (isCommon?.role && typeof isCommon.role === 'string' && isCommon.role.match(/^value\.time|^date/)) {
+    // not `value.timer`: it is a duration
+    if (isCommon?.role && typeof isCommon.role === 'string' && isCommon.role.match(/^value\.time(?!r)|^date/)) {
         if (v && typeof v === 'string') {
             if (Utils.isStringInteger(v)) {
                 // we assume a unix ts

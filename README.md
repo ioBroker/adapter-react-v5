@@ -944,6 +944,10 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `ObjectBrowser`: a duration (role `value.timer`) is no longer shown as a date
+
 ### 10.8.6 (2026-12-29)
 
 - (@GermanBluefox) `DialogCron`: the lower end of the schedule wizard (validity) is no longer cut off in low windows
