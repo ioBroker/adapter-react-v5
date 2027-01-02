@@ -944,6 +944,11 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) `Schedule`: a weekly, monthly, yearly or one-time schedule is no longer changed to a daily one when the dialog is opened and confirmed again
+- (@GermanBluefox) `Schedule`: "Every month" can be selected again after "Every N months", and the description of a single day of the month no longer shows `%s`
+
 ### 10.8.7 (2026-12-31)
 
 - (@GermanBluefox) `ObjectBrowser`: a duration (role `value.timer`) is no longer shown as a date

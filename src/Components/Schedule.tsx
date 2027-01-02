@@ -408,7 +408,7 @@ export class Schedule extends Component<ScheduleProps, ScheduleState> {
         // merged one by one, as a saved schedule has e.g. only the time of day in `time` and nothing else.
         schedule = {
             time: { ...DEFAULT.time, ...schedule.time },
-            period: { ...DEFAULT.period, ...schedule.period },
+            period: Schedule.completePeriod(schedule.period),
             valid: { ...DEFAULT.valid, ...schedule.valid },
         };
         schedule.valid.from ||= Schedule.now2string();
@@ -422,9 +422,28 @@ export class Schedule extends Component<ScheduleProps, ScheduleState> {
             desc: Schedule.state2text(schedule),
         };
 
-        if (JSON.stringify(schedule) !== this.props.schedule) {
-            setTimeout(() => this.props.onChange?.(JSON.stringify(schedule)), 100);
+        // Report it in the form in which it is saved: with all the defaults in it, the settings of the modes that were
+        // not chosen would be saved too
+        const saved = JSON.stringify(Schedule.schedule2saved(schedule));
+        if (saved !== this.props.schedule) {
+            setTimeout(() => this.props.onChange?.(saved), 100);
         }
+    }
+
+    /**
+     * Add the defaults to a saved period.
+     *
+     * "Every day" is the default only if no other mode was chosen. Otherwise, a monthly schedule would be a daily one too,
+     * and the days win over the weeks, months and years. Schedules that were saved with both are repaired here.
+     *
+     * @param period the saved period, it has only the settings of the chosen mode
+     */
+    private static completePeriod(period: Partial<ScheduleConfig['period']> | undefined): ScheduleConfig['period'] {
+        const result: ScheduleConfig['period'] = { ...DEFAULT.period, ...period };
+        if (result.once || result.weeks || result.months || result.years) {
+            result.days = 0;
+        }
+        return result;
     }
 
     componentWillUnmount(): void {
@@ -449,90 +468,99 @@ export class Schedule extends Component<ScheduleProps, ScheduleState> {
                 this.setState({ schedule, desc: Schedule.state2text(schedule) });
             }
 
-            const copy: ScheduleConfigSaved = JSON.parse(JSON.stringify(schedule));
-            if (copy.period?.once) {
-                const once = copy.period.once;
-                delete copy.period;
-                copy.period = { once } as ScheduleConfig['period'];
-                delete copy.valid;
-            } else if (copy.period?.days) {
-                const days = copy.period.days;
-                const daysOfWeek = copy.period.dows;
-                delete copy.period;
-                copy.period = { days } as ScheduleConfig['period'];
-                if (daysOfWeek && daysOfWeek !== '[]') {
-                    copy.period.dows = daysOfWeek;
-                }
-            } else if (copy.period?.weeks) {
-                const weeks = copy.period.weeks;
-                const daysOfWeek = copy.period.dows;
-                delete copy.period;
-                copy.period = { weeks } as ScheduleConfig['period'];
-                if (daysOfWeek && daysOfWeek !== '[]') {
-                    copy.period.dows = daysOfWeek;
-                }
-            } else if (copy.period?.months) {
-                const months = copy.period.months;
-                const dates = copy.period.dates;
-                delete copy.period;
-                copy.period = { months } as ScheduleConfig['period'];
-                if (dates && dates !== '[]') {
-                    copy.period.dates = dates;
-                }
-            } else if (copy.period?.years) {
-                const years = copy.period.years;
-                const yearMonth = copy.period.yearMonth;
-                const yearDate = copy.period.yearDate;
-                delete copy.period;
-                copy.period = { years, yearDate } as ScheduleConfig['period'];
-                if (yearMonth) {
-                    copy.period.yearMonth = yearMonth;
-                }
-            }
-
-            const _time = copy.time as ScheduleConfig['time'];
-            if (_time?.exactTime) {
-                // The time of the day belongs to the exact time too, without it the schedule would run at 00:00
-                copy.time = {
-                    exactTime: _time.exactTime,
-                    start: _time.start,
-                };
-            } else {
-                copy.time = {
-                    start: _time.start,
-                    end: _time.end,
-                    mode: _time.mode,
-                    interval: _time.interval,
-                };
-            }
-            if (copy.valid) {
-                if (!copy.valid.to) {
-                    delete copy.valid.to;
-                }
-                if (
-                    copy.period &&
-                    (copy.period.days === 1 ||
-                        copy.period.weeks === 1 ||
-                        copy.period.months === 1 ||
-                        copy.period.years === 1)
-                ) {
-                    const from = Schedule.string2date(copy.valid?.from);
-                    const today = new Date();
-                    today.setHours(0);
-                    today.setMinutes(0);
-                    today.setSeconds(0);
-                    today.setMilliseconds(0);
-                    if (from <= today) {
-                        delete copy.valid.from;
-                    }
-                }
-                if (!copy.valid.from && !copy.valid.to) {
-                    delete copy.valid;
-                }
-            }
-
-            this.props.onChange?.(JSON.stringify(copy), Schedule.state2text(schedule));
+            this.props.onChange?.(JSON.stringify(Schedule.schedule2saved(schedule)), Schedule.state2text(schedule));
         }
+    }
+
+    /**
+     * Only the settings of the chosen mode are saved
+     *
+     * @param schedule the schedule with the settings of all modes
+     */
+    private static schedule2saved(schedule: ScheduleConfig): ScheduleConfigSaved {
+        const copy: ScheduleConfigSaved = JSON.parse(JSON.stringify(schedule));
+        if (copy.period?.once) {
+            const once = copy.period.once;
+            delete copy.period;
+            copy.period = { once } as ScheduleConfig['period'];
+            delete copy.valid;
+        } else if (copy.period?.days) {
+            const days = copy.period.days;
+            const daysOfWeek = copy.period.dows;
+            delete copy.period;
+            copy.period = { days } as ScheduleConfig['period'];
+            if (daysOfWeek && daysOfWeek !== '[]') {
+                copy.period.dows = daysOfWeek;
+            }
+        } else if (copy.period?.weeks) {
+            const weeks = copy.period.weeks;
+            const daysOfWeek = copy.period.dows;
+            delete copy.period;
+            copy.period = { weeks } as ScheduleConfig['period'];
+            if (daysOfWeek && daysOfWeek !== '[]') {
+                copy.period.dows = daysOfWeek;
+            }
+        } else if (copy.period?.months) {
+            const months = copy.period.months;
+            const dates = copy.period.dates;
+            delete copy.period;
+            copy.period = { months } as ScheduleConfig['period'];
+            if (dates && dates !== '[]') {
+                copy.period.dates = dates;
+            }
+        } else if (copy.period?.years) {
+            const years = copy.period.years;
+            const yearMonth = copy.period.yearMonth;
+            const yearDate = copy.period.yearDate;
+            delete copy.period;
+            copy.period = { years, yearDate } as ScheduleConfig['period'];
+            if (yearMonth) {
+                copy.period.yearMonth = yearMonth;
+            }
+        }
+
+        const _time = copy.time as ScheduleConfig['time'];
+        if (_time?.exactTime) {
+            // The time of the day belongs to the exact time too, without it the schedule would run at 00:00
+            copy.time = {
+                exactTime: _time.exactTime,
+                start: _time.start,
+            };
+        } else {
+            copy.time = {
+                start: _time.start,
+                end: _time.end,
+                mode: _time.mode,
+                interval: _time.interval,
+            };
+        }
+        if (copy.valid) {
+            if (!copy.valid.to) {
+                delete copy.valid.to;
+            }
+            if (
+                copy.period &&
+                (copy.period.days === 1 ||
+                    copy.period.weeks === 1 ||
+                    copy.period.months === 1 ||
+                    copy.period.years === 1)
+            ) {
+                const from = Schedule.string2date(copy.valid?.from);
+                const today = new Date();
+                today.setHours(0);
+                today.setMinutes(0);
+                today.setSeconds(0);
+                today.setMilliseconds(0);
+                if (from <= today) {
+                    delete copy.valid.from;
+                }
+            }
+            if (!copy.valid.from && !copy.valid.to) {
+                delete copy.valid;
+            }
+        }
+
+        return copy;
     }
 
     static state2text(schedule: string | ScheduleConfig): string {
@@ -639,46 +667,46 @@ export class Schedule extends Component<ScheduleProps, ScheduleState> {
                 return I18n.t('sch_desc_never');
             }
         } else if (schedule.period.months) {
+            let monthText: string;
+            if (schedule.period.months === 1) {
+                monthText = I18n.t('sch_desc_everyMonth');
+            } else if (typeof schedule.period.months === 'number') {
+                monthText = I18n.t('sch_desc_everyNMonths', schedule.period.months.toString());
+            } else {
+                const months = JSON.parse(schedule.period.months);
+                const tMonths = months.map((month: number) => I18n.t(MONTHS[month - 1]));
+                if (!tMonths.length) {
+                    return I18n.t('sch_desc_never');
+                }
+                if (tMonths.length === 1) {
+                    // in January
+                    monthText = I18n.t('sch_desc_onMonth', tMonths[0]);
+                } else if (tMonths.length === 12) {
+                    // every month
+                    monthText = I18n.t('sch_desc_everyMonth');
+                } else {
+                    const last = tMonths.pop();
+                    // in January and May
+                    monthText = I18n.t('sch_desc_onMonths', tMonths.join(', '), last);
+                }
+            }
+
             if (schedule.period.dates) {
                 const dates = JSON.parse(schedule.period.dates);
                 if (dates.length === 1) {
-                    // in 1 of month
-                    desc.push(I18n.t('sch_desc_onDate', dates[0]));
+                    // on 1 of month, here the month is a part of the text
+                    desc.push(I18n.t('sch_desc_onDate', dates[0], monthText));
                 } else if (dates.length === 31) {
-                    desc.push(I18n.t('sch_desc_onEveryDate'));
+                    desc.push(I18n.t('sch_desc_onEveryDate'), monthText);
                 } else if (!dates.length) {
                     return I18n.t('sch_desc_never');
                 } else {
                     const last = dates.pop();
                     // in 1 and 4 of month
-                    desc.push(I18n.t('sch_desc_onDates', dates.join(', '), last));
+                    desc.push(I18n.t('sch_desc_onDates', dates.join(', '), last), monthText);
                 }
             } else {
-                desc.push(I18n.t('sch_desc_onEveryDate'));
-            }
-
-            if (schedule.period.months === 1) {
-                desc.push(I18n.t('sch_desc_everyMonth'));
-            } else if (typeof schedule.period.months === 'number') {
-                desc.push(I18n.t('sch_desc_everyNMonths', schedule.period.months.toString()));
-            } else {
-                const months = JSON.parse(schedule.period.months);
-                const tMonths = months.map((month: number) => I18n.t(MONTHS[month - 1]));
-                if (!tMonths.length) {
-                    // in January
-                    return I18n.t('sch_desc_never');
-                }
-                if (tMonths.length === 1) {
-                    // in January
-                    desc.push(I18n.t('sch_desc_onMonth', tMonths[0]));
-                } else if (tMonths.length === 12) {
-                    // every month
-                    desc.push(I18n.t('sch_desc_everyMonth'));
-                } else {
-                    const last = tMonths.pop();
-                    // in January and May
-                    desc.push(I18n.t('sch_desc_onMonths', tMonths.join(', '), last));
-                }
+                desc.push(I18n.t('sch_desc_onEveryDate'), monthText);
             }
         } else if (schedule.period.years) {
             if (schedule.period.years === 1) {
@@ -1812,7 +1840,7 @@ export class Schedule extends Component<ScheduleProps, ScheduleState> {
                             onClick={() => {
                                 const _schedule: ScheduleConfig = JSON.parse(JSON.stringify(this.state.schedule));
                                 _schedule.period.months = 1;
-                                this.onChange(schedule);
+                                this.onChange(_schedule);
                             }}
                         />
                     }
