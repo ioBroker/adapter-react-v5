@@ -36,7 +36,7 @@ npm create vite@latest src -- --template react-ts
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@iobroker/gui-components": "^10.8.7",
+        "@iobroker/gui-components": "^10.8.8",
         "@mui/icons-material": "^9.0.1",
         "@mui/material": "^9.0.1",
         "react": "^19.2.5",
@@ -944,7 +944,7 @@ You can find the migration instructions:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 10.8.8 (2027-01-02)
 
 - (@GermanBluefox) `Schedule`: a weekly, monthly, yearly or one-time schedule is no longer changed to a daily one when the dialog is opened and confirmed again
 - (@GermanBluefox) `Schedule`: "Every month" can be selected again after "Every N months", and the description of a single day of the month no longer shows `%s`
